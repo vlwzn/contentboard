@@ -12,6 +12,8 @@ const firebaseConfig = {
   messagingSenderId: "133243951273",
   appId: "1:133243951273:web:fb31eddd1bfcc40e95f1b8"
 };
+ 
+const CB_AUDIT_WEB_APP_URL = "";
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
@@ -669,7 +671,17 @@ window.refreshBoard = async () => {
         renderAll();
         renderWsSelector();
         updateCreatorDropdowns();
-        showMsg('Board berhasil disinkronkan.');
+        if (isOwner) {
+            try {
+                const report = await runContentBoardSyncAudit(wsId);
+                showMsg(`Board berhasil disinkronkan dan audit selesai. Temuan menunggu tinjauan: ${report.counts.queuedFindings}.`);
+            } catch(auditError) {
+                console.error('Manual sync audit failed:', auditError);
+                showMsg(`Board berhasil disinkronkan, tetapi audit gagal: ${auditError.message}`);
+            }
+        } else {
+            showMsg('Board berhasil disinkronkan.');
+        }
     } catch(error) {
         console.error('Manual board sync failed:', error);
         showMsg('Gagal menyinkronkan board: ' + error.message);
@@ -679,6 +691,33 @@ window.refreshBoard = async () => {
         button.classList.remove('is-syncing');
     }
 };
+
+async function runContentBoardSyncAudit(wsId) {
+    const endpointUrl = CB_AUDIT_WEB_APP_URL.trim();
+    if (!endpointUrl) throw new Error('URL Apps Script Web App belum diatur.');
+    if (!auth.currentUser) throw new Error('Silakan login ulang untuk menjalankan audit.');
+
+    const requestId = `audit_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    const idToken = await auth.currentUser.getIdToken();
+    await fetch(endpointUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({
+            action: 'runSyncAudit',
+            requestId,
+            workspaceId: wsId,
+            idToken
+        })
+    });
+
+    const reportSnapshot = await get(ref(db, `${boardDataPath(wsId)}/sync_audit/report`));
+    const report = reportSnapshot.val();
+    if (!report || report.requestId !== requestId) {
+        throw new Error('Apps Script tidak mengembalikan hasil audit. Periksa deployment dan log eksekusi Apps Script.');
+    }
+    return report;
+}
 
 window.openSyncAudit = async () => {
     if (!isOwner || !activeWsId) return showMsg('Tinjauan audit hanya tersedia untuk pemilik project.');
