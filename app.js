@@ -13,7 +13,7 @@ const firebaseConfig = {
   appId: "1:133243951273:web:fb31eddd1bfcc40e95f1b8"
 };
  
-const CB_AUDIT_WEB_APP_URL = "";
+const CB_AUDIT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxG50N1BHPN2hWFMq5EjNNx-RVWFtaE-NggJHiH52mcz5HyL98LfmS5NW05PnWKhIT-/exec";
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
