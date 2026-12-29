@@ -59,6 +59,9 @@ document.addEventListener('click', (event) => {
         assigneeOptions.classList.remove('show');
         document.getElementById('filter-assignee-trigger')?.setAttribute('aria-expanded', 'false');
     }
+    document.querySelectorAll('.filter-select-options.show').forEach(options => {
+        if (!options.parentElement.contains(event.target)) closeFilterSelect(options.id.replace(/-options$/, ''));
+    });
 });
 
 window.toggleMenu = (id, e) => {
@@ -68,6 +71,68 @@ window.toggleMenu = (id, e) => {
     if (filterPanel && id !== 'filter-panel') filterPanel.classList.remove('show');
     document.getElementById(id).classList.toggle('show');
 };
+
+function refreshFilterSelect(selectOrId) {
+    const select = typeof selectOrId === 'string'
+        ? document.getElementById(selectOrId)
+        : selectOrId;
+    if (!select) return;
+
+    const label = document.getElementById(`${select.id}-label`);
+    const options = document.getElementById(`${select.id}-options`);
+    if (!label || !options) return;
+
+    const selectedOption = select.options[select.selectedIndex];
+    label.textContent = selectedOption?.textContent || '';
+    options.replaceChildren();
+
+    [...select.options].filter(option => !option.disabled).forEach(option => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'filter-select-option';
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(option.value === select.value));
+        item.textContent = option.textContent;
+        item.addEventListener('click', event => {
+            event.stopPropagation();
+            select.value = option.value;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            closeFilterSelect(select.id);
+            document.getElementById(`${select.id}-trigger`)?.focus();
+        });
+        options.append(item);
+    });
+}
+
+function refreshAllFilterSelects() {
+    document.querySelectorAll('.filter-native-select').forEach(refreshFilterSelect);
+}
+
+function closeFilterSelect(selectId) {
+    document.getElementById(`${selectId}-options`)?.classList.remove('show');
+    document.getElementById(`${selectId}-trigger`)?.setAttribute('aria-expanded', 'false');
+}
+
+window.toggleFilterSelect = (selectId, event) => {
+    event.stopPropagation();
+    const options = document.getElementById(`${selectId}-options`);
+    const trigger = document.getElementById(`${selectId}-trigger`);
+    const shouldOpen = !options.classList.contains('show');
+
+    document.querySelectorAll('.filter-select-options.show').forEach(menu => {
+        closeFilterSelect(menu.id.replace(/-options$/, ''));
+    });
+    if (!shouldOpen) return;
+
+    options.classList.add('show');
+    trigger.setAttribute('aria-expanded', 'true');
+    options.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+};
+
+document.querySelectorAll('.filter-native-select').forEach(select => {
+    select.addEventListener('change', () => refreshFilterSelect(select));
+    refreshFilterSelect(select);
+});
 
 window.showMsg = (txt, cb) => {
     document.getElementById('msg-text').innerHTML = txt;
@@ -97,6 +162,7 @@ window.resetFilters = () => {
     updateAssigneeDropdowns();
     document.getElementById('sort-by').value = 'manual';
     document.getElementById('search-input').value = '';
+    refreshAllFilterSelects();
     renderBoard();
     document.getElementById('filter-panel').classList.remove('show');
 };
@@ -539,6 +605,7 @@ function updateCreatorDropdowns() {
     const mCre = document.getElementById('m-creator'); if(mCre) mCre.innerHTML = opts;
     const dpCre = document.getElementById('dp-fcreator'); if(dpCre) dpCre.innerHTML = opts;
     const fCre = document.getElementById('filter-creator'); if(fCre) { const cur = fCre.value; fCre.innerHTML = fOpts; if(fOpts.includes(cur)) fCre.value = cur; }
+    refreshFilterSelect(fCre);
 
     if(selId){ 
         const c = cards.find(x=>x.id===selId); 
@@ -1342,6 +1409,7 @@ window.renderDashboard = () => {
         .map(([id, name]) => `<option value="${dashboardEscape(id)}">${dashboardEscape(name)}</option>`)
         .join('');
     picFilter.value = picOptions.has(previousPic) ? previousPic : 'all';
+    refreshFilterSelect(picFilter);
 
     const selectedPic = picFilter.value;
     const filteredCards = selectedPic === 'all'
@@ -1521,7 +1589,7 @@ window.cardH = (c) => {
         }
     }
 
-    return `<div class="card" data-id="${c.id}" draggable="true" ondragstart="dragCard(event,'${c.id}')" ondragend="dragEndCard(event)" ondragover="allowDrop(event); dragOverCard(event,'${c.id}')" ondragleave="dragLeaveCard(event)" ondrop="dropOnCard(event,'${c.id}')" onclick="selCard('${c.id}')" oncontextmenu="showCtxMenu(event,'card','${c.id}')"><div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"><span class="tbadge ${typeClass}">${contentTypeLabel(c.type)}</span>${objBadge}${urgBadge}</div>${dt}<div class="card-title-row"><div class="card-title">${c.title}</div>${sheetLink}</div>${prog}<div class="card-foot" style="justify-content:space-between;"><div style="display:flex; align-items:center; gap:0; overflow:hidden;"><span class="cfoot-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.n || 'Umum'}</span></div>${picHtml}</div></div>`;
+    return `<div class="card" data-id="${c.id}" draggable="true" ondragstart="dragCard(event,'${c.id}')" ondragend="dragEndCard(event)" ondragover="allowDrop(event); dragOverCard(event,'${c.id}')" ondragleave="dragLeaveCard(event)" ondrop="dropOnCard(event,'${c.id}')" onclick="selCard('${c.id}')" oncontextmenu="showCtxMenu(event,'card','${c.id}')"><div class="card-badges"><span class="tbadge ${typeClass}">${contentTypeLabel(c.type)}</span>${objBadge}${urgBadge}${sheetLink}</div>${dt}<div class="card-title">${c.title}</div>${prog}<div class="card-foot" style="justify-content:space-between;"><div style="display:flex; align-items:center; gap:0; overflow:hidden;"><span class="cfoot-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.n || 'Umum'}</span></div>${picHtml}</div></div>`;
 };
 
 window.setB = (id) => { aB=id; renderAll(); };

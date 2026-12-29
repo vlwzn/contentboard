@@ -144,7 +144,14 @@
               <div style="display:flex; flex-direction:column; gap:12px; max-height: 60vh; overflow-y: auto; padding-right: 4px;">
                   <div class="filter-row">
                       <span class="filter-lbl">Urutkan Kartu</span>
-                      <select id="sort-by" class="fi filter-control" onchange="renderBoard()"><option value="manual">Manual (Geser)</option><option value="newest">Paling Baru</option><option value="date-asc">Tanggal Terdekat</option><option value="date-desc">Tanggal Terjauh</option></select>
+                      <div class="filter-select">
+                          <button type="button" class="fi filter-select-trigger" id="sort-by-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('sort-by', event)">
+                              <span id="sort-by-label">Manual (Geser)</span>
+                              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                          </button>
+                          <div class="filter-select-options" id="sort-by-options" role="listbox" aria-labelledby="sort-by-trigger"></div>
+                          <select id="sort-by" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="manual">Manual (Geser)</option><option value="newest">Paling Baru</option><option value="date-asc">Tanggal Terdekat</option><option value="date-desc">Tanggal Terjauh</option></select>
+                      </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">PIC EKSEKUSI</span>
@@ -162,23 +169,58 @@
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Pekan</span>
-                      <select id="filter-week" class="fi filter-control" onchange="renderBoard()"><option value="all">Semua Pekan</option><option value="1">Pekan 1</option><option value="2">Pekan 2</option><option value="3">Pekan 3</option><option value="4">Pekan 4</option><option value="5">Pekan 5</option></select>
+                      <div class="filter-select">
+                          <button type="button" class="fi filter-select-trigger" id="filter-week-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-week', event)">
+                              <span id="filter-week-label">Semua Pekan</span>
+                              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                          </button>
+                          <div class="filter-select-options" id="filter-week-options" role="listbox" aria-labelledby="filter-week-trigger"></div>
+                          <select id="filter-week" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="all">Semua Pekan</option><option value="1">Pekan 1</option><option value="2">Pekan 2</option><option value="3">Pekan 3</option><option value="4">Pekan 4</option><option value="5">Pekan 5</option></select>
+                      </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Jenis Konten</span>
-                      <select id="filter-type" class="fi filter-control" onchange="renderBoard()"><option value="semua">Semua Jenis</option><option value="Video">Video</option><option value="Desain">Desain</option><option value="Catatan">Catatan</option><option value="To-Do">To-Do</option></select>
+                      <div class="filter-select">
+                          <button type="button" class="fi filter-select-trigger" id="filter-type-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-type', event)">
+                              <span id="filter-type-label">Semua Jenis</span>
+                              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                          </button>
+                          <div class="filter-select-options" id="filter-type-options" role="listbox" aria-labelledby="filter-type-trigger"></div>
+                          <select id="filter-type" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="semua">Semua Jenis</option><option value="Video">Video</option><option value="Desain">Desain</option><option value="Catatan">Catatan</option><option value="To-Do">To-Do</option></select>
+                      </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Jalur Distribusi</span>
-                      <select id="filter-objective" class="fi filter-control" onchange="renderBoard()"><option value="all">Semua Jalur</option><option value="Konten">Organik</option><option value="Boost">Boost</option><option value="Campaign">Campaign</option><option value="Ads">Ads</option></select>
+                      <div class="filter-select">
+                          <button type="button" class="fi filter-select-trigger" id="filter-objective-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-objective', event)">
+                              <span id="filter-objective-label">Semua Jalur</span>
+                              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                          </button>
+                          <div class="filter-select-options" id="filter-objective-options" role="listbox" aria-labelledby="filter-objective-trigger"></div>
+                          <select id="filter-objective" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="all">Semua Jalur</option><option value="Konten">Organik</option><option value="Boost">Boost</option><option value="Campaign">Campaign</option><option value="Ads">Ads</option></select>
+                      </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Prioritas</span>
-                      <select id="filter-urgency" class="fi filter-control" onchange="renderBoard()"><option value="all">Semua</option><option value="high">Mendesak</option><option value="med">Penting</option><option value="normal">Normal</option><option value="low">Santai</option></select>
+                      <div class="filter-select">
+                          <button type="button" class="fi filter-select-trigger" id="filter-urgency-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-urgency', event)">
+                              <span id="filter-urgency-label">Semua</span>
+                              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                          </button>
+                          <div class="filter-select-options" id="filter-urgency-options" role="listbox" aria-labelledby="filter-urgency-trigger"></div>
+                          <select id="filter-urgency" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="all">Semua</option><option value="high">Mendesak</option><option value="med">Penting</option><option value="normal">Normal</option><option value="low">Santai</option></select>
+                      </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">PJ IDE</span>
-                      <select id="filter-creator" class="fi filter-control" onchange="renderBoard()"><option value="all">Semua PJ Ide</option><option value="unassigned">Belum Ada PJ</option></select>
+                      <div class="filter-select">
+                          <button type="button" class="fi filter-select-trigger" id="filter-creator-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-creator', event)">
+                              <span id="filter-creator-label">Semua PJ Ide</span>
+                              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                          </button>
+                          <div class="filter-select-options" id="filter-creator-options" role="listbox" aria-labelledby="filter-creator-trigger"></div>
+                          <select id="filter-creator" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="all">Semua PJ Ide</option><option value="unassigned">Belum Ada PJ</option></select>
+                      </div>
                   </div>
               </div>
               <div style="border-top: 1px solid var(--input-border); margin-top: 12px; padding-top: 12px;">
@@ -209,9 +251,16 @@
           <p id="dashboard-project-name">Memuat project...</p>
         </div>
         <div class="dashboard-heading-actions">
-          <select id="dashboard-pic-filter" class="fi dashboard-pic-filter" aria-label="Filter PIC" title="Filter PIC" onchange="renderDashboard()">
-            <option value="all">Semua PIC</option>
-          </select>
+          <div class="filter-select dashboard-pic-select">
+            <button type="button" class="fi filter-select-trigger dashboard-pic-filter" id="dashboard-pic-filter-trigger" aria-label="Filter PIC" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('dashboard-pic-filter', event)">
+              <span id="dashboard-pic-filter-label">Semua PIC</span>
+              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+            </button>
+            <div class="filter-select-options" id="dashboard-pic-filter-options" role="listbox" aria-labelledby="dashboard-pic-filter-trigger"></div>
+            <select id="dashboard-pic-filter" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderDashboard()">
+              <option value="all">Semua PIC</option>
+            </select>
+          </div>
         </div>
       </header>
 
