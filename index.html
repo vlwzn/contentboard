@@ -148,7 +148,13 @@
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">PIC EKSEKUSI</span>
-                      <select id="filter-assignee" class="fi" style="margin:0; padding:10px; width:100%;" onchange="renderBoard()"><option value="all">Semua PIC</option><option value="unassigned">Belum Ada PIC</option></select>
+                      <div class="filter-multi">
+                          <button type="button" class="fi filter-multi-trigger" id="filter-assignee-trigger" aria-expanded="false" onclick="toggleAssigneeFilter(event)">
+                              <span id="filter-assignee-label">Semua PIC Eksekusi</span>
+                              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                          </button>
+                          <div class="filter-multi-options" id="filter-assignee-options" aria-label="Pilih beberapa PIC"></div>
+                      </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Waktu Tayang (Bulan)</span>

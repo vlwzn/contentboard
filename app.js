@@ -13,8 +13,6 @@ const firebaseConfig = {
   appId: "1:133243951273:web:fb31eddd1bfcc40e95f1b8"
 };
  
-const CB_AUDIT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxG50N1BHPN2hWFMq5EjNNx-RVWFtaE-NggJHiH52mcz5HyL98LfmS5NW05PnWKhIT-/exec";
-
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app); 
@@ -38,6 +36,7 @@ let syncAuditReport = null;
 let syncAuditReviews = {};
 let syncAuditWorkspaceId = null;
 const syncAuditActionsInFlight = new Set();
+const selectedAssigneeFilters = new Set();
 
 // STATE CREATORS (PJ IDE EKSKLUSIF)
 let brands=[], cards=[], columns=[], creators=[], themeSettings = { color: '#534AB7', bg: '', bgPos: '50% 50%' };
@@ -50,11 +49,16 @@ const contentTypeLabel = (type) => type === 'Feed' ? 'Desain' : type;
 window.allowDrop = (e) => { e.preventDefault(); e.stopPropagation(); };
 window.hideCtxMenu = () => { const ctx = document.getElementById('ctx-menu'); if (ctx) ctx.style.display = 'none'; };
 
-document.addEventListener('click', () => { 
+document.addEventListener('click', (event) => {
     hideCtxMenu();
     document.querySelectorAll('.custom-dropdown').forEach(d => d.classList.remove('show'));
     const filterPanel = document.getElementById('filter-panel');
     if (filterPanel) filterPanel.classList.remove('show');
+    const assigneeOptions = document.getElementById('filter-assignee-options');
+    if (assigneeOptions && !assigneeOptions.parentElement.contains(event.target)) {
+        assigneeOptions.classList.remove('show');
+        document.getElementById('filter-assignee-trigger')?.setAttribute('aria-expanded', 'false');
+    }
 });
 
 window.toggleMenu = (id, e) => {
@@ -89,7 +93,8 @@ window.resetFilters = () => {
     document.getElementById('filter-objective').value = 'all';
     document.getElementById('filter-urgency').value = 'all';
     if(document.getElementById('filter-creator')) document.getElementById('filter-creator').value = 'all';
-    if(document.getElementById('filter-assignee')) document.getElementById('filter-assignee').value = 'all';
+    selectedAssigneeFilters.clear();
+    updateAssigneeDropdowns();
     document.getElementById('sort-by').value = 'manual';
     document.getElementById('search-input').value = '';
     renderBoard();
@@ -104,10 +109,10 @@ window.handleSearch = () => {
 };
 
 window.getFilteredCards = () => {
-    const fMonth = document.getElementById('filter-month').value, fWeek = document.getElementById('filter-week').value, fUrg = document.getElementById('filter-urgency').value, fType = document.getElementById('filter-type').value, fObj = document.getElementById('filter-objective').value, fAss = document.getElementById('filter-assignee') ? document.getElementById('filter-assignee').value : 'all', fCre = document.getElementById('filter-creator') ? document.getElementById('filter-creator').value : 'all', sq = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+    const fMonth = document.getElementById('filter-month').value, fWeek = document.getElementById('filter-week').value, fUrg = document.getElementById('filter-urgency').value, fType = document.getElementById('filter-type').value, fObj = document.getElementById('filter-objective').value, fCre = document.getElementById('filter-creator') ? document.getElementById('filter-creator').value : 'all', sq = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
     return cards.filter(c => { 
         if (c.syncAuditArchived) return false;
-        let mB = (aB==='all' || c.bId===aB), mT = (fType==='semua' || contentTypeLabel(c.type)===fType), mM = true, mW = true, mU = (fUrg === 'all' || (c.urgency || 'normal') === fUrg), mObj = (fObj === 'all' || (c.objective || 'Konten') === fObj), mAss = (fAss === 'all' || (fAss === 'unassigned' ? (!c.assignee || c.assignee === '') : c.assignee === fAss)), mCre = (fCre === 'all' || (fCre === 'unassigned' ? (!c.creator || c.creator === '') : c.creator === fCre)), mS = sq ? (c.title.toLowerCase().includes(sq) || (c.notes && c.notes.toLowerCase().includes(sq))) : true; 
+        let mB = (aB==='all' || c.bId===aB), mT = (fType==='semua' || contentTypeLabel(c.type)===fType), mM = true, mW = true, mU = (fUrg === 'all' || (c.urgency || 'normal') === fUrg), mObj = (fObj === 'all' || (c.objective || 'Konten') === fObj), mAss = selectedAssigneeFilters.size === 0 || selectedAssigneeFilters.has(c.assignee || '__unassigned__'), mCre = (fCre === 'all' || (fCre === 'unassigned' ? (!c.creator || c.creator === '') : c.creator === fCre)), mS = sq ? (c.title.toLowerCase().includes(sq) || (c.notes && c.notes.toLowerCase().includes(sq))) : true;
         if (c.type === 'Catatan' || c.type === 'To-Do') { mObj = true; } else { if (fMonth && c.date) mM = c.date.startsWith(fMonth); else if (fMonth && !c.date) mM = false; mW = (fWeek === 'all' || c.week === fWeek); } 
         return mB && mT && mM && mW && mU && mObj && mAss && mCre && mS; 
     });
@@ -415,6 +420,7 @@ window.switchWorkspace = (wsId, ownerFlag) => {
     wsMembers = {};
     localStorage.setItem('cb_active_ws', wsId); 
     aB = 'all';
+    selectedAssigneeFilters.clear();
     document.getElementById('btn-edit-ws').style.display = isOwner ? 'flex' : 'none';
     
     if (isOwner && myUser) {
@@ -579,20 +585,77 @@ window.removeMember = (id) => {
 
 function updateAssigneeDropdowns() {
     let opts = `<option value="">Belum Ada PIC</option>`;
-    let fOpts = `<option value="all">Semua PIC Eksekusi</option><option value="unassigned">Belum Ada PIC</option>`;
     for(let id in wsMembers) {
         opts += `<option value="${id}">${wsMembers[id].name}</option>`;
-        fOpts += `<option value="${id}">${wsMembers[id].name}</option>`;
     }
     const mAss = document.getElementById('m-assignee'); if(mAss) mAss.innerHTML = opts;
     const dpAss = document.getElementById('dp-fassignee'); if(dpAss) { dpAss.innerHTML = opts; }
-    const fAss = document.getElementById('filter-assignee'); if(fAss) { const cur = fAss.value; fAss.innerHTML = fOpts; if(fOpts.includes(cur)) fAss.value = cur; }
+    updateAssigneeFilterOptions();
     
     if(selId){ 
         const c = cards.find(x=>x.id===selId); 
         if(c && dpAss) dpAss.value = c.assignee || '';
     }
 }
+
+function updateAssigneeFilterOptions() {
+    const options = document.getElementById('filter-assignee-options');
+    const label = document.getElementById('filter-assignee-label');
+    if (!options || !label) return;
+
+    const validValues = new Set([...Object.keys(wsMembers), '__unassigned__']);
+    selectedAssigneeFilters.forEach(value => {
+        if (!validValues.has(value)) selectedAssigneeFilters.delete(value);
+    });
+
+    const entries = [
+        ...Object.entries(wsMembers).map(([id, member]) => [id, member.name]),
+        ['__unassigned__', 'Belum Ada PIC']
+    ];
+    options.replaceChildren();
+    entries.forEach(([id, name]) => {
+        const option = document.createElement('label');
+        option.className = 'filter-multi-option';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = id;
+        checkbox.checked = selectedAssigneeFilters.has(id);
+        checkbox.addEventListener('change', () => {
+            if (checkbox.checked) selectedAssigneeFilters.add(id);
+            else selectedAssigneeFilters.delete(id);
+            updateAssigneeFilterLabel();
+            renderBoard();
+        });
+
+        const text = document.createElement('span');
+        text.textContent = name;
+        option.append(checkbox, text);
+        options.append(option);
+    });
+    updateAssigneeFilterLabel();
+}
+
+function updateAssigneeFilterLabel() {
+    const label = document.getElementById('filter-assignee-label');
+    if (!label) return;
+
+    const selectedNames = [...selectedAssigneeFilters].map(id =>
+        id === '__unassigned__' ? 'Belum Ada PIC' : wsMembers[id]?.name
+    ).filter(Boolean);
+
+    if (!selectedNames.length) label.textContent = 'Semua PIC Eksekusi';
+    else if (selectedNames.length <= 2) label.textContent = selectedNames.join(', ');
+    else label.textContent = `${selectedNames.length} PIC dipilih`;
+}
+
+window.toggleAssigneeFilter = (event) => {
+    event.stopPropagation();
+    const options = document.getElementById('filter-assignee-options');
+    const trigger = document.getElementById('filter-assignee-trigger');
+    const isOpen = options.classList.toggle('show');
+    trigger.setAttribute('aria-expanded', String(isOpen));
+};
 
 let syncDebounce;
 let scheduledBoardWrite = null;
@@ -671,17 +734,7 @@ window.refreshBoard = async () => {
         renderAll();
         renderWsSelector();
         updateCreatorDropdowns();
-        if (isOwner) {
-            try {
-                const report = await runContentBoardSyncAudit(wsId);
-                showMsg(`Board berhasil disinkronkan dan audit selesai. Temuan menunggu tinjauan: ${report.counts.queuedFindings}.`);
-            } catch(auditError) {
-                console.error('Manual sync audit failed:', auditError);
-                showMsg(`Board berhasil disinkronkan, tetapi audit gagal: ${auditError.message}`);
-            }
-        } else {
-            showMsg('Board berhasil disinkronkan.');
-        }
+        showMsg('Board berhasil disinkronkan.');
     } catch(error) {
         console.error('Manual board sync failed:', error);
         showMsg('Gagal menyinkronkan board: ' + error.message);
@@ -691,33 +744,6 @@ window.refreshBoard = async () => {
         button.classList.remove('is-syncing');
     }
 };
-
-async function runContentBoardSyncAudit(wsId) {
-    const endpointUrl = CB_AUDIT_WEB_APP_URL.trim();
-    if (!endpointUrl) throw new Error('URL Apps Script Web App belum diatur.');
-    if (!auth.currentUser) throw new Error('Silakan login ulang untuk menjalankan audit.');
-
-    const requestId = `audit_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-    const idToken = await auth.currentUser.getIdToken();
-    await fetch(endpointUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({
-            action: 'runSyncAudit',
-            requestId,
-            workspaceId: wsId,
-            idToken
-        })
-    });
-
-    const reportSnapshot = await get(ref(db, `${boardDataPath(wsId)}/sync_audit/report`));
-    const report = reportSnapshot.val();
-    if (!report || report.requestId !== requestId) {
-        throw new Error('Apps Script tidak mengembalikan hasil audit. Periksa deployment dan log eksekusi Apps Script.');
-    }
-    return report;
-}
 
 window.openSyncAudit = async () => {
     if (!isOwner || !activeWsId) return showMsg('Tinjauan audit hanya tersedia untuk pemilik project.');
@@ -1480,8 +1506,23 @@ window.cardH = (c) => {
         }
         picHtml = `<div style="display:flex; align-items:center; gap:6px;">${avaImg} <span style="font-size:11px; font-weight:700; color:var(--text-muted);">${picUser.name}</span></div>`;
     } 
-    
-    return `<div class="card" data-id="${c.id}" draggable="true" ondragstart="dragCard(event,'${c.id}')" ondragend="dragEndCard(event)" ondragover="allowDrop(event); dragOverCard(event,'${c.id}')" ondragleave="dragLeaveCard(event)" ondrop="dropOnCard(event,'${c.id}')" onclick="selCard('${c.id}')" oncontextmenu="showCtxMenu(event,'card','${c.id}')"><div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"><span class="tbadge ${typeClass}">${contentTypeLabel(c.type)}</span>${objBadge}${urgBadge}</div>${dt}<div class="card-title">${c.title}</div>${prog}<div class="card-foot" style="justify-content:space-between;"><div style="display:flex; align-items:center; gap:0; overflow:hidden;"><span class="cfoot-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.n || 'Umum'}</span></div>${picHtml}</div></div>`; 
+
+    let sheetLink = '';
+    if (typeof c.sourceUrl === 'string') {
+        try {
+            const sourceUrl = new URL(c.sourceUrl);
+            if (sourceUrl.protocol === 'https:' &&
+                sourceUrl.hostname === 'docs.google.com' &&
+                sourceUrl.pathname.startsWith('/spreadsheets/d/')) {
+                const safeHref = sourceUrl.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+                sheetLink = `<a class="source-sheet-link" href="${safeHref}" target="_blank" rel="noopener noreferrer" draggable="false" title="Buka baris sumber di Google Sheets" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>Sheet</a>`;
+            }
+        } catch (error) {
+            console.warn('Invalid source sheet URL on card:', c.id);
+        }
+    }
+
+    return `<div class="card" data-id="${c.id}" draggable="true" ondragstart="dragCard(event,'${c.id}')" ondragend="dragEndCard(event)" ondragover="allowDrop(event); dragOverCard(event,'${c.id}')" ondragleave="dragLeaveCard(event)" ondrop="dropOnCard(event,'${c.id}')" onclick="selCard('${c.id}')" oncontextmenu="showCtxMenu(event,'card','${c.id}')"><div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"><span class="tbadge ${typeClass}">${contentTypeLabel(c.type)}</span>${objBadge}${urgBadge}</div>${dt}<div class="card-title">${c.title}</div>${prog}<div class="card-foot" style="justify-content:space-between;"><div style="display:flex; align-items:center; gap:0; overflow:hidden;"><span class="cfoot-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.n || 'Umum'}</span></div><div class="card-foot-actions">${sheetLink}${picHtml}</div></div></div>`;
 };
 
 window.setB = (id) => { aB=id; renderAll(); };
