@@ -1,0 +1,54 @@
+/* CSS VARIABLES (DYNAMIC THEME & DARK MODE) */
+:root {
+  --primary: #534AB7;
+  --primary-light: rgba(83, 74, 183, 0.15);
+  
+  /* LIGHT MODE (Default) */
+  --bg-app: #f5f5f3;
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --text-main: #1a1a1a;
+  --text-muted: #666;
+  --text-light: #888;
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --modal-bg: #fff;
+  --input-bg: transparent;
+  --input-border: #e5e5e3;
+  --col-body-bg: rgba(255,255,255,0.4);
+  --hover-bg: #f5f5f3;
+}
+
+[data-theme="dark"] {
+  --bg-app: #121212;
+  --glass-bg: rgba(30, 30, 30, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --text-main: #e0e0e0;
+  --text-muted: #aaa;
+  --text-light: #777;
+  --card-bg: rgba(40, 40, 40, 0.95);
+  --modal-bg: #1e1e1e;
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --input-border: #333;
+  --col-body-bg: rgba(0,0,0,0.3);
+  --hover-bg: #2a2a2a;
+}
+
+/* BASE STYLES & SMOOTH TRANSITIONS */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg-app);color:var(--text-main);font-size:14px;overflow:hidden; transition: background-color 0.3s ease, color 0.3s ease;}
+button,input,select,textarea{font-family:inherit}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.7; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* LAYOUT */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden; background-size: cover; background-position: center; background-attachment: scroll; transition: background 0.4s ease; position: relative;}
+.snowfall-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+
+/* REPOSITION OVERLAY */
+#repo-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); z-index: 5000; display: none; flex-direction: column; align-items: center; justify-content: center; color: white; cursor: ns-resize; user-select: none; }
+#repo-overlay p { background: rgba(0,0,0,0.8); padding: 12px 24px; border-radius: 30px; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.3); font-size: 14px;}
+
