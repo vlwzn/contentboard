@@ -734,7 +734,6 @@ window.refreshBoard = async () => {
         renderAll();
         renderWsSelector();
         updateCreatorDropdowns();
-        showMsg('Board berhasil disinkronkan.');
     } catch(error) {
         console.error('Manual board sync failed:', error);
         showMsg('Gagal menyinkronkan board: ' + error.message);
@@ -1522,7 +1521,7 @@ window.cardH = (c) => {
         }
     }
 
-    return `<div class="card" data-id="${c.id}" draggable="true" ondragstart="dragCard(event,'${c.id}')" ondragend="dragEndCard(event)" ondragover="allowDrop(event); dragOverCard(event,'${c.id}')" ondragleave="dragLeaveCard(event)" ondrop="dropOnCard(event,'${c.id}')" onclick="selCard('${c.id}')" oncontextmenu="showCtxMenu(event,'card','${c.id}')"><div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"><span class="tbadge ${typeClass}">${contentTypeLabel(c.type)}</span>${objBadge}${urgBadge}</div>${dt}<div class="card-title">${c.title}</div>${prog}<div class="card-foot" style="justify-content:space-between;"><div style="display:flex; align-items:center; gap:0; overflow:hidden;"><span class="cfoot-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.n || 'Umum'}</span></div><div class="card-foot-actions">${sheetLink}${picHtml}</div></div></div>`;
+    return `<div class="card" data-id="${c.id}" draggable="true" ondragstart="dragCard(event,'${c.id}')" ondragend="dragEndCard(event)" ondragover="allowDrop(event); dragOverCard(event,'${c.id}')" ondragleave="dragLeaveCard(event)" ondrop="dropOnCard(event,'${c.id}')" onclick="selCard('${c.id}')" oncontextmenu="showCtxMenu(event,'card','${c.id}')"><div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"><span class="tbadge ${typeClass}">${contentTypeLabel(c.type)}</span>${objBadge}${urgBadge}</div>${dt}<div class="card-title-row"><div class="card-title">${c.title}</div>${sheetLink}</div>${prog}<div class="card-foot" style="justify-content:space-between;"><div style="display:flex; align-items:center; gap:0; overflow:hidden;"><span class="cfoot-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.n || 'Umum'}</span></div>${picHtml}</div></div>`;
 };
 
 window.setB = (id) => { aB=id; renderAll(); };

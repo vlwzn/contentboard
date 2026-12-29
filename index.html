@@ -144,7 +144,7 @@
               <div style="display:flex; flex-direction:column; gap:12px; max-height: 60vh; overflow-y: auto; padding-right: 4px;">
                   <div class="filter-row">
                       <span class="filter-lbl">Urutkan Kartu</span>
-                      <select id="sort-by" class="fi" style="margin:0; padding:10px; width:100%;" onchange="renderBoard()"><option value="manual">Manual (Geser)</option><option value="newest">Paling Baru</option><option value="date-asc">Tanggal Terdekat</option><option value="date-desc">Tanggal Terjauh</option></select>
+                      <select id="sort-by" class="fi filter-control" onchange="renderBoard()"><option value="manual">Manual (Geser)</option><option value="newest">Paling Baru</option><option value="date-asc">Tanggal Terdekat</option><option value="date-desc">Tanggal Terjauh</option></select>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">PIC EKSEKUSI</span>
@@ -158,27 +158,27 @@
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Waktu Tayang (Bulan)</span>
-                      <input type="month" id="filter-month" class="fi" style="margin:0; padding:10px; width:100%;" onchange="renderBoard()">
+                      <input type="month" id="filter-month" class="fi filter-control" onchange="renderBoard()">
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Pekan</span>
-                      <select id="filter-week" class="fi" style="margin:0; padding:10px; width:100%;" onchange="renderBoard()"><option value="all">Semua Pekan</option><option value="1">Pekan 1</option><option value="2">Pekan 2</option><option value="3">Pekan 3</option><option value="4">Pekan 4</option><option value="5">Pekan 5</option></select>
+                      <select id="filter-week" class="fi filter-control" onchange="renderBoard()"><option value="all">Semua Pekan</option><option value="1">Pekan 1</option><option value="2">Pekan 2</option><option value="3">Pekan 3</option><option value="4">Pekan 4</option><option value="5">Pekan 5</option></select>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Jenis Konten</span>
-                      <select id="filter-type" class="fi" style="margin:0; padding:10px; width:100%;" onchange="renderBoard()"><option value="semua">Semua Jenis</option><option value="Video">Video</option><option value="Desain">Desain</option><option value="Catatan">Catatan</option><option value="To-Do">To-Do</option></select>
+                      <select id="filter-type" class="fi filter-control" onchange="renderBoard()"><option value="semua">Semua Jenis</option><option value="Video">Video</option><option value="Desain">Desain</option><option value="Catatan">Catatan</option><option value="To-Do">To-Do</option></select>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Jalur Distribusi</span>
-                      <select id="filter-objective" class="fi" style="margin:0; padding:10px; width:100%;" onchange="renderBoard()"><option value="all">Semua Jalur</option><option value="Konten">Organik</option><option value="Boost">Boost</option><option value="Campaign">Campaign</option><option value="Ads">Ads</option></select>
+                      <select id="filter-objective" class="fi filter-control" onchange="renderBoard()"><option value="all">Semua Jalur</option><option value="Konten">Organik</option><option value="Boost">Boost</option><option value="Campaign">Campaign</option><option value="Ads">Ads</option></select>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Prioritas</span>
-                      <select id="filter-urgency" class="fi" style="margin:0; padding:10px; width:100%;" onchange="renderBoard()"><option value="all">Semua</option><option value="high">Mendesak</option><option value="med">Penting</option><option value="normal">Normal</option><option value="low">Santai</option></select>
+                      <select id="filter-urgency" class="fi filter-control" onchange="renderBoard()"><option value="all">Semua</option><option value="high">Mendesak</option><option value="med">Penting</option><option value="normal">Normal</option><option value="low">Santai</option></select>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">PJ IDE</span>
-                      <select id="filter-creator" class="fi" style="margin:0; padding:10px; width:100%;" onchange="renderBoard()"><option value="all">Semua PJ Ide</option><option value="unassigned">Belum Ada PJ</option></select>
+                      <select id="filter-creator" class="fi filter-control" onchange="renderBoard()"><option value="all">Semua PJ Ide</option><option value="unassigned">Belum Ada PJ</option></select>
                   </div>
               </div>
               <div style="border-top: 1px solid var(--input-border); margin-top: 12px; padding-top: 12px;">
