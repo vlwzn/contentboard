@@ -49,20 +49,21 @@ function updateAssigneeFilterLabel(wsMembers, selectedFilters) {
     else label.textContent = `${selectedNames.length} PIC dipilih`;
 }
 
-export function toggleAssigneeFilter(event) {
+export function toggleAssigneeFilter(event, documentRef = document) {
     event.stopPropagation();
-    const options = document.getElementById('filter-assignee-options');
-    const trigger = document.getElementById('filter-assignee-trigger');
+    const options = documentRef.getElementById('filter-assignee-options');
+    const trigger = documentRef.getElementById('filter-assignee-trigger');
     const isOpen = options.classList.toggle('show');
     trigger.setAttribute('aria-expanded', String(isOpen));
 }
 
-export function initializeAssigneeFilter() {
-    document.addEventListener('click', event => {
-        const options = document.getElementById('filter-assignee-options');
+export function initializeAssigneeFilter(documentRef = document) {
+    documentRef.getElementById('filter-assignee-trigger')?.addEventListener('click', event => toggleAssigneeFilter(event, documentRef));
+    documentRef.addEventListener('click', event => {
+        const options = documentRef.getElementById('filter-assignee-options');
         if (options && !options.parentElement.contains(event.target)) {
             options.classList.remove('show');
-            document.getElementById('filter-assignee-trigger')?.setAttribute('aria-expanded', 'false');
+            documentRef.getElementById('filter-assignee-trigger')?.setAttribute('aria-expanded', 'false');
         }
     });
 }

@@ -20,7 +20,7 @@
 
 <div id="repo-overlay">
     <p>Geser ke atas/bawah untuk mengatur posisi wallpaper</p>
-    <button class="btn-s" style="margin-top: 20px;" onclick="stopReposition()">Simpan Posisi</button>
+    <button class="btn-s" id="stop-reposition-btn" style="margin-top: 20px;">Simpan Posisi</button>
 </div>
 
 <div class="overlay show" id="login-ov" style="z-index: 9999; background: var(--bg-app); opacity: 1; visibility: visible;">
@@ -38,9 +38,9 @@
         
         <div id="form-login" style="display: block;">
             <input class="fi" type="email" id="log-email" placeholder="Alamat Email" style="text-align:left;">
-            <input class="fi" type="password" id="log-pass" placeholder="Kata Sandi" style="text-align:left; margin-bottom: 8px;" onkeypress="if(event.key==='Enter') loginEmail()">
-            <div style="font-size: 12px; margin-bottom: 20px; text-align: right;"><span style="color: var(--primary); cursor: pointer; font-weight: 600;" onclick="toggleAuth('reset')">Lupa sandi?</span></div>
-            <button class="btn-s" style="width: 100%;" onclick="loginEmail()">Masuk</button>
+            <input class="fi" type="password" id="log-pass" placeholder="Kata Sandi" style="text-align:left; margin-bottom: 8px;" data-auth-submit="login-email">
+            <div style="font-size: 12px; margin-bottom: 20px; text-align: right;"><span style="color: var(--primary); cursor: pointer; font-weight: 600;" data-auth-action="show-reset">Lupa sandi?</span></div>
+            <button class="btn-s" style="width: 100%;" data-auth-action="login-email">Masuk</button>
             
             <div style="display:flex; align-items:center; gap:10px; margin: 16px 0;">
                 <hr style="flex:1; border:none; border-top:1px solid var(--input-border);">
@@ -48,30 +48,30 @@
                 <hr style="flex:1; border:none; border-top:1px solid var(--input-border);">
             </div>
 
-            <button class="btn-c" style="width: 100%; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom: 20px;" onclick="loginGoogle()">
+            <button class="btn-c" style="width: 100%; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom: 20px;" data-auth-action="login-google">
                 <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                 Lanjutkan dengan Google
             </button>
-            <div style="font-size: 13px; color: var(--text-muted);">Belum punya akun? <span style="color: var(--primary); cursor: pointer; font-weight: 700;" onclick="toggleAuth('reg')">Daftar Gratis</span></div>
+            <div style="font-size: 13px; color: var(--text-muted);">Belum punya akun? <span style="color: var(--primary); cursor: pointer; font-weight: 700;" data-auth-action="show-register">Daftar Gratis</span></div>
         </div>
 
         <div id="form-register" style="display: none;">
             <input class="fi" type="text" id="reg-name" placeholder="Nama Lengkap" style="text-align:left;">
             <input class="fi" type="email" id="reg-email" placeholder="Alamat Email" style="text-align:left;">
-            <input class="fi" type="password" id="reg-pass" placeholder="Kata Sandi (Min. 6 Karakter)" style="margin-bottom: 20px; text-align:left;" onkeypress="if(event.key==='Enter') registerEmail()">
-            <button class="btn-s" style="width: 100%; margin-bottom:16px;" onclick="registerEmail()">Daftar Sekarang</button>
-            <button class="btn-c" style="width: 100%; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom: 24px;" onclick="loginGoogle()">
+            <input class="fi" type="password" id="reg-pass" placeholder="Kata Sandi (Min. 6 Karakter)" style="margin-bottom: 20px; text-align:left;" data-auth-submit="register-email">
+            <button class="btn-s" style="width: 100%; margin-bottom:16px;" data-auth-action="register-email">Daftar Sekarang</button>
+            <button class="btn-c" style="width: 100%; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom: 24px;" data-auth-action="login-google">
                 <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                 Atau Daftar dengan Google
             </button>
-            <div style="font-size: 13px; color: var(--text-muted);">Sudah punya akun? <span style="color: var(--primary); cursor: pointer; font-weight: 700;" onclick="toggleAuth('log')">Masuk di sini</span></div>
+            <div style="font-size: 13px; color: var(--text-muted);">Sudah punya akun? <span style="color: var(--primary); cursor: pointer; font-weight: 700;" data-auth-action="show-login">Masuk di sini</span></div>
         </div>
 
         <div id="form-reset" style="display: none;">
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px; text-align: left; line-height:1.5;">Masukkan email terdaftar Anda. Kami akan mengirimkan tautan aman untuk membuat kata sandi baru.</p>
-            <input class="fi" type="email" id="res-email" placeholder="Alamat Email" style="margin-bottom: 20px; text-align:left;" onkeypress="if(event.key==='Enter') resetPassword()">
-            <button class="btn-s" style="width: 100%; margin-bottom: 24px;" onclick="resetPassword()">Kirim Tautan Reset</button>
-            <div style="font-size: 13px; color: var(--text-muted);"><span style="color: var(--primary); cursor: pointer; font-weight: 700;" onclick="toggleAuth('log')">← Kembali ke Login</span></div>
+            <input class="fi" type="email" id="res-email" placeholder="Alamat Email" style="margin-bottom: 20px; text-align:left;" data-auth-submit="reset-password">
+            <button class="btn-s" style="width: 100%; margin-bottom: 24px;" data-auth-action="reset-password">Kirim Tautan Reset</button>
+            <div style="font-size: 13px; color: var(--text-muted);"><span style="color: var(--primary); cursor: pointer; font-weight: 700;" data-auth-action="show-login">← Kembali ke Login</span></div>
         </div>
     </div>
   </div>
@@ -88,21 +88,21 @@
                     <div style="font-weight: 700; color: var(--text-main); font-size: 14px;" id="user-menu-name">Nama</div>
                     <div style="font-size: 11px; color: var(--text-light); word-break: break-all;" id="user-menu-email">user@email.com</div>
                 </div>
-                <button class="ctx-item" onclick="toggleDarkMode()">Mode Terang/Gelap</button>
-                <button class="ctx-item" onclick="openThemeModal()">Tema & Wallpaper</button>
-                <button class="ctx-item" onclick="changeUsername()">Ubah Nama Profil</button>
-                <button class="ctx-item" onclick="changeAvatar()">Ubah Foto Profil</button>
+                <button class="ctx-item" data-menu-action="toggleDarkMode">Mode Terang/Gelap</button>
+                <button class="ctx-item" data-menu-action="openThemeModal">Tema & Wallpaper</button>
+                <button class="ctx-item" data-menu-action="changeUsername">Ubah Nama Profil</button>
+                <button class="ctx-item" data-menu-action="changeAvatar">Ubah Foto Profil</button>
                 <div class="ctx-hr"></div>
-                <button class="ctx-item danger" onclick="showLogoutMenu()">Keluar</button>
+                <button class="ctx-item danger" data-menu-action="showLogoutMenu">Keluar</button>
             </div>
         </div>
         
         <div style="position: relative; display: flex; align-items:center;">
             <button id="project-btn" class="proj-selector-btn" data-menu-toggle="proj-menu">Project Utama ▾</button>
-            <button class="icon-btn project-icon-btn" onclick="generateShareLink()" aria-label="Bagikan project" title="Bagikan project">
+            <button class="icon-btn project-icon-btn" data-menu-action="generateShareLink" aria-label="Bagikan project" title="Bagikan project">
                 <span class="material-symbols-outlined" aria-hidden="true">share</span>
             </button>
-            <button class="icon-btn project-icon-btn" onclick="openTeamModal()" aria-label="Kelola tim" title="Kelola tim">
+            <button class="icon-btn project-icon-btn" data-menu-action="openTeamModal" aria-label="Kelola tim" title="Kelola tim">
                 <span class="material-symbols-outlined" aria-hidden="true">group</span>
             </button>
 
@@ -114,8 +114,8 @@
                 <div id="shared-proj-list" style="display:flex; flex-direction:column; gap:2px; margin-bottom: 8px;"></div>
 
                 <div style="border-top: 1px solid var(--input-border); padding-top: 6px;">
-                    <button class="ctx-item" onclick="openWsModal(false)">Buat Project Baru</button>
-                    <button class="ctx-item" id="btn-edit-ws" onclick="openWsModal(true)">Edit Nama Project Ini</button>
+                    <button class="ctx-item" data-workspace-action="new">Buat Project Baru</button>
+                    <button class="ctx-item" id="btn-edit-ws" data-workspace-action="edit">Edit Nama Project Ini</button>
                 </div>
             </div>
         </div>
@@ -126,11 +126,11 @@
       <div id="total-card-display" class="total-count board-only">
           Total: 0
       </div>
-      <input type="text" id="search-input" class="search-input topbtn board-only" placeholder="Cari konten..." oninput="handleSearch()">
-      <button class="icon-btn" id="refresh-board-btn" onclick="refreshBoard()" aria-label="Sinkronkan board" title="Sinkronkan board">
+      <input type="text" id="search-input" class="search-input topbtn board-only" placeholder="Cari konten...">
+      <button class="icon-btn" id="refresh-board-btn" aria-label="Sinkronkan board" title="Sinkronkan board">
           <span class="material-symbols-outlined" aria-hidden="true">sync</span>
       </button>
-      <button class="icon-btn" id="sync-audit-btn" onclick="openSyncAudit()" aria-label="Tinjau audit sinkronisasi" title="Tinjau audit sinkronisasi" style="display:none;">
+      <button class="icon-btn" id="sync-audit-btn" aria-label="Tinjau audit sinkronisasi" title="Tinjau audit sinkronisasi" style="display:none;">
           <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
       </button>
       
@@ -139,24 +139,24 @@
               <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
           </button>
           
-          <div id="filter-panel" onclick="event.stopPropagation()">
+          <div id="filter-panel">
               <div style="font-weight: 700; font-size: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--input-border); padding-bottom: 10px;">Filter</div>
               <div style="display:flex; flex-direction:column; gap:12px; max-height: 60vh; overflow-y: auto; padding-right: 4px;">
                   <div class="filter-row">
                       <span class="filter-lbl">Urutkan Kartu</span>
                       <div class="filter-select">
-                          <button type="button" class="fi filter-select-trigger" id="sort-by-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('sort-by', event)">
+                          <button type="button" class="fi filter-select-trigger" id="sort-by-trigger" data-filter-select="sort-by" aria-haspopup="listbox" aria-expanded="false">
                               <span id="sort-by-label">Manual (Geser)</span>
                               <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                           </button>
                           <div class="filter-select-options" id="sort-by-options" role="listbox" aria-labelledby="sort-by-trigger"></div>
-                          <select id="sort-by" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="manual">Manual (Geser)</option><option value="newest">Paling Baru</option><option value="date-asc">Tanggal Terdekat</option><option value="date-desc">Tanggal Terjauh</option></select>
+                          <select id="sort-by" class="filter-native-select" tabindex="-1" aria-hidden="true"><option value="manual">Manual (Geser)</option><option value="newest">Paling Baru</option><option value="date-asc">Tanggal Terdekat</option><option value="date-desc">Tanggal Terjauh</option></select>
                       </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">PIC EKSEKUSI</span>
                       <div class="filter-multi">
-                          <button type="button" class="fi filter-multi-trigger" id="filter-assignee-trigger" aria-expanded="false" onclick="toggleAssigneeFilter(event)">
+                          <button type="button" class="fi filter-multi-trigger" id="filter-assignee-trigger" data-assignee-filter-toggle aria-expanded="false">
                               <span id="filter-assignee-label">Semua PIC Eksekusi</span>
                               <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                           </button>
@@ -165,74 +165,74 @@
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Waktu Tayang (Bulan)</span>
-                      <input type="month" id="filter-month" class="fi filter-control" onchange="renderBoard()">
+                      <input type="month" id="filter-month" class="fi filter-control">
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Pekan</span>
                       <div class="filter-select">
-                          <button type="button" class="fi filter-select-trigger" id="filter-week-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-week', event)">
+                          <button type="button" class="fi filter-select-trigger" id="filter-week-trigger" data-filter-select="filter-week" aria-haspopup="listbox" aria-expanded="false">
                               <span id="filter-week-label">Semua Pekan</span>
                               <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                           </button>
                           <div class="filter-select-options" id="filter-week-options" role="listbox" aria-labelledby="filter-week-trigger"></div>
-                          <select id="filter-week" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="all">Semua Pekan</option><option value="1">Pekan 1</option><option value="2">Pekan 2</option><option value="3">Pekan 3</option><option value="4">Pekan 4</option><option value="5">Pekan 5</option></select>
+                          <select id="filter-week" class="filter-native-select" tabindex="-1" aria-hidden="true"><option value="all">Semua Pekan</option><option value="1">Pekan 1</option><option value="2">Pekan 2</option><option value="3">Pekan 3</option><option value="4">Pekan 4</option><option value="5">Pekan 5</option></select>
                       </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Jenis Konten</span>
                       <div class="filter-select">
-                          <button type="button" class="fi filter-select-trigger" id="filter-type-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-type', event)">
+                          <button type="button" class="fi filter-select-trigger" id="filter-type-trigger" data-filter-select="filter-type" aria-haspopup="listbox" aria-expanded="false">
                               <span id="filter-type-label">Semua Jenis</span>
                               <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                           </button>
                           <div class="filter-select-options" id="filter-type-options" role="listbox" aria-labelledby="filter-type-trigger"></div>
-                          <select id="filter-type" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="semua">Semua Jenis</option><option value="Video">Video</option><option value="Desain">Desain</option><option value="Catatan">Catatan</option><option value="To-Do">To-Do</option></select>
+                          <select id="filter-type" class="filter-native-select" tabindex="-1" aria-hidden="true"><option value="semua">Semua Jenis</option><option value="Video">Video</option><option value="Desain">Desain</option><option value="Catatan">Catatan</option><option value="To-Do">To-Do</option></select>
                       </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Jalur Distribusi</span>
                       <div class="filter-select">
-                          <button type="button" class="fi filter-select-trigger" id="filter-objective-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-objective', event)">
+                          <button type="button" class="fi filter-select-trigger" id="filter-objective-trigger" data-filter-select="filter-objective" aria-haspopup="listbox" aria-expanded="false">
                               <span id="filter-objective-label">Semua Jalur</span>
                               <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                           </button>
                           <div class="filter-select-options" id="filter-objective-options" role="listbox" aria-labelledby="filter-objective-trigger"></div>
-                          <select id="filter-objective" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="all">Semua Jalur</option><option value="Konten">Organik</option><option value="Boost">Boost</option><option value="Campaign">Campaign</option><option value="Ads">Ads</option></select>
+                          <select id="filter-objective" class="filter-native-select" tabindex="-1" aria-hidden="true"><option value="all">Semua Jalur</option><option value="Konten">Organik</option><option value="Boost">Boost</option><option value="Campaign">Campaign</option><option value="Ads">Ads</option></select>
                       </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">Prioritas</span>
                       <div class="filter-select">
-                          <button type="button" class="fi filter-select-trigger" id="filter-urgency-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-urgency', event)">
+                          <button type="button" class="fi filter-select-trigger" id="filter-urgency-trigger" data-filter-select="filter-urgency" aria-haspopup="listbox" aria-expanded="false">
                               <span id="filter-urgency-label">Semua</span>
                               <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                           </button>
                           <div class="filter-select-options" id="filter-urgency-options" role="listbox" aria-labelledby="filter-urgency-trigger"></div>
-                          <select id="filter-urgency" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="all">Semua</option><option value="high">Mendesak</option><option value="med">Penting</option><option value="normal">Normal</option><option value="low">Santai</option></select>
+                          <select id="filter-urgency" class="filter-native-select" tabindex="-1" aria-hidden="true"><option value="all">Semua</option><option value="high">Mendesak</option><option value="med">Penting</option><option value="normal">Normal</option><option value="low">Santai</option></select>
                       </div>
                   </div>
                   <div class="filter-row">
                       <span class="filter-lbl">PJ IDE</span>
                       <div class="filter-select">
-                          <button type="button" class="fi filter-select-trigger" id="filter-creator-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('filter-creator', event)">
+                          <button type="button" class="fi filter-select-trigger" id="filter-creator-trigger" data-filter-select="filter-creator" aria-haspopup="listbox" aria-expanded="false">
                               <span id="filter-creator-label">Semua PJ Ide</span>
                               <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                           </button>
                           <div class="filter-select-options" id="filter-creator-options" role="listbox" aria-labelledby="filter-creator-trigger"></div>
-                          <select id="filter-creator" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderBoard()"><option value="all">Semua PJ Ide</option><option value="unassigned">Belum Ada PJ</option></select>
+                          <select id="filter-creator" class="filter-native-select" tabindex="-1" aria-hidden="true"><option value="all">Semua PJ Ide</option><option value="unassigned">Belum Ada PJ</option></select>
                       </div>
                   </div>
               </div>
               <div style="border-top: 1px solid var(--input-border); margin-top: 12px; padding-top: 12px;">
-                  <button class="btn-c" style="width: 100%; padding: 10px; font-size: 13px;" onclick="resetFilters()">Reset Semua Filter</button>
+                  <button id="reset-filters-btn" class="btn-c" style="width: 100%; padding: 10px; font-size: 13px;">Reset Semua Filter</button>
               </div>
           </div>
       </div>
-      <button id="dashboard-nav-btn" class="topbtn page-nav-btn" onclick="showPage('dashboard')">
+      <button id="dashboard-nav-btn" class="topbtn page-nav-btn">
           <span class="material-symbols-outlined" aria-hidden="true">analytics</span>
           Dashboard
       </button>
-      <button id="board-nav-btn" class="topbtn page-nav-btn" onclick="showPage('board')">
+      <button id="board-nav-btn" class="topbtn page-nav-btn">
           <span class="material-symbols-outlined" aria-hidden="true">view_kanban</span>
           Papan Konten
       </button>
@@ -252,12 +252,12 @@
         </div>
         <div class="dashboard-heading-actions">
           <div class="filter-select dashboard-pic-select">
-            <button type="button" class="fi filter-select-trigger dashboard-pic-filter" id="dashboard-pic-filter-trigger" aria-label="Filter PIC" aria-haspopup="listbox" aria-expanded="false" onclick="toggleFilterSelect('dashboard-pic-filter', event)">
+            <button type="button" class="fi filter-select-trigger dashboard-pic-filter" id="dashboard-pic-filter-trigger" data-filter-select="dashboard-pic-filter" aria-label="Filter PIC" aria-haspopup="listbox" aria-expanded="false">
               <span id="dashboard-pic-filter-label">Semua PIC</span>
               <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
             </button>
             <div class="filter-select-options" id="dashboard-pic-filter-options" role="listbox" aria-labelledby="dashboard-pic-filter-trigger"></div>
-            <select id="dashboard-pic-filter" class="filter-native-select" tabindex="-1" aria-hidden="true" onchange="renderDashboard()">
+            <select id="dashboard-pic-filter" class="filter-native-select" tabindex="-1" aria-hidden="true">
               <option value="all">Semua PIC</option>
             </select>
           </div>
@@ -316,24 +316,24 @@
     <h3 style="color: var(--text-main); margin-bottom: 12px; font-size: 24px; font-weight: 800;">Ruang Kerja Kosong</h3>
     <p style="color: var(--text-muted); font-size: 15px; max-width: 380px; margin-bottom: 30px; line-height: 1.6;">Selamat datang di ContentBoard Pro! Silakan buat project personal baru, atau tunggu link undangan kolaborasi dari tim Anda.</p>
     <div style="display:flex; flex-direction:column; gap:12px; width: 100%; max-width: 250px;">
-        <button class="btn-s" style="padding: 14px 30px; font-size: 15px;" onclick="openWsModal()">+ Buat Project Baru</button>
+        <button class="btn-s" style="padding: 14px 30px; font-size: 15px;" data-workspace-action="new">+ Buat Project Baru</button>
     </div>
   </div>
 </div>
 
-<button class="fab" id="fab-add" onclick="openAdd()" title="Buat Konten Baru">
+<button class="fab" id="fab-add" title="Buat Konten Baru">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
 </button>
 
-<div id="dp-ov" onclick="if(event.target===this) closeDP()"></div>
+<div id="dp-ov"></div>
 <div class="dp" id="dp">
   <div class="dp-pull-indicator"></div>
   <div class="dp-head" style="padding:20px 24px; border-bottom:1px solid var(--input-border); display:flex; align-items:center;">
     <div class="dp-title" id="dp-title" style="flex:1; font-weight:800; font-size:16px; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">—</div>
-    <button onclick="delCurCard()" aria-label="Hapus Konten" style="border:none; background:var(--input-bg); border-radius:8px; width:32px; height:32px; cursor:pointer; color:#e24b4a; margin-right:12px; display:grid; place-items:center; transition:all 0.2s;" title="Hapus Konten">
+    <button id="dp-delete-btn" aria-label="Hapus Konten" style="border:none; background:var(--input-bg); border-radius:8px; width:32px; height:32px; cursor:pointer; color:#e24b4a; margin-right:12px; display:grid; place-items:center; transition:all 0.2s;" title="Hapus Konten">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>
     </button>
-    <button onclick="closeDP()" style="border:none; background:none; cursor:pointer; font-size:28px; color:var(--text-light); line-height:1; transition:color 0.2s;">×</button>
+    <button id="dp-close-btn" style="border:none; background:none; cursor:pointer; font-size:28px; color:var(--text-light); line-height:1; transition:color 0.2s;">×</button>
   </div>
   <div class="dp-body">
     
@@ -342,7 +342,7 @@
             <div class="pic-avatar-mini" id="dp-pj-avatar" style="width:32px; height:32px; font-size:14px; margin:0;">?</div>
             <div class="dp-pic-info" style="flex:1; overflow:hidden;">
                 <div class="dp-pic-label" style="font-size:9px; color:var(--text-light);">PJ IDE (CREATOR)</div>
-                <select id="dp-fcreator" style="background:transparent; border:none; font-weight:700; color:var(--text-main); font-size:13px; cursor:pointer; outline:none; width:100%; margin-top:2px; padding:0;" onchange="if(this.value === 'manage_creator') { openCreatorList(); const c = cards.find(x=>x.id===selId); this.value=c?c.creator||'':''; } else { dps('creator', this.value); }">
+                <select id="dp-fcreator" style="background:transparent; border:none; font-weight:700; color:var(--text-main); font-size:13px; cursor:pointer; outline:none; width:100%; margin-top:2px; padding:0;">
                     <option value="">Pilih PJ</option>
                 </select>
             </div>
@@ -351,57 +351,57 @@
             <div class="pic-avatar-mini" id="dp-pic-avatar" style="width:32px; height:32px; font-size:14px; margin:0;">?</div>
             <div class="dp-pic-info" style="flex:1; overflow:hidden;">
                 <div class="dp-pic-label" style="font-size:9px;">PIC EKSEKUSI</div>
-                <select id="dp-fassignee" style="background:transparent; border:none; font-weight:700; color:var(--text-main); font-size:13px; cursor:pointer; outline:none; width:100%; margin-top:2px; padding:0;" onchange="dps('assignee', this.value)">
+                <select id="dp-fassignee" style="background:transparent; border:none; font-weight:700; color:var(--text-main); font-size:13px; cursor:pointer; outline:none; width:100%; margin-top:2px; padding:0;">
                     <option value="">Pilih PIC</option>
                 </select>
             </div>
         </div>
     </div>
 
-    <div class="dp-field"><span class="dp-fl">Judul</span><div class="dp-fv"><input type="text" id="dp-ftitle" onblur="dps('title',this.value)"/></div></div>
+    <div class="dp-field"><span class="dp-fl">Judul</span><div class="dp-fv"><input type="text" id="dp-ftitle"/></div></div>
     
     <div class="dp-field"><span class="dp-fl">Prioritas</span>
       <div class="dp-fv">
-        <select id="dp-furgency" onchange="dps('urgency',this.value)">
+        <select id="dp-furgency">
           <option value="normal">Normal</option><option value="low">Santai</option><option value="med">Penting</option><option value="high">Mendesak</option>
         </select>
       </div>
     </div>
 
     <div id="dp-datetime-container">
-      <div class="dp-field"><span class="dp-fl">Tanggal</span><div class="dp-fv"><input type="date" id="dp-fdate" onchange="dps('date',this.value)"/></div></div>
-      <div class="dp-field"><span class="dp-fl">Waktu</span><div class="dp-fv"><input type="time" id="dp-ftime" onchange="dps('time',this.value)"/></div></div>
-      <div class="dp-field"><span class="dp-fl">Pekan Ke</span><div class="dp-fv"><select id="dp-fweek" onchange="dps('week',this.value)"><option value="1">Pekan 1</option><option value="2">Pekan 2</option><option value="3">Pekan 3</option><option value="4">Pekan 4</option><option value="5">Pekan 5</option></select></div></div>
+      <div class="dp-field"><span class="dp-fl">Tanggal</span><div class="dp-fv"><input type="date" id="dp-fdate"/></div></div>
+      <div class="dp-field"><span class="dp-fl">Waktu</span><div class="dp-fv"><input type="time" id="dp-ftime"/></div></div>
+      <div class="dp-field"><span class="dp-fl">Pekan Ke</span><div class="dp-fv"><select id="dp-fweek"><option value="1">Pekan 1</option><option value="2">Pekan 2</option><option value="3">Pekan 3</option><option value="4">Pekan 4</option><option value="5">Pekan 5</option></select></div></div>
     </div>
 
-    <div class="dp-field"><span class="dp-fl">Jenis</span><div class="dp-fv"><select id="dp-ftype" onchange="dpChType(this.value)"><option value="Video">Video</option><option value="Desain">Desain</option><option value="Catatan">Catatan</option><option value="To-Do">To-Do</option></select></div></div>
+    <div class="dp-field"><span class="dp-fl">Jenis</span><div class="dp-fv"><select id="dp-ftype"><option value="Video">Video</option><option value="Desain">Desain</option><option value="Catatan">Catatan</option><option value="To-Do">To-Do</option></select></div></div>
     
     <div class="dp-field" id="dp-obj-container"><span class="dp-fl">Jalur</span>
       <div class="dp-fv">
-        <select id="dp-fobjective" onchange="dps('objective',this.value)"><option value="Konten">Konten Organik</option><option value="Boost">Boost</option><option value="Campaign">Campaign</option><option value="Ads">Ads</option></select>
+        <select id="dp-fobjective"><option value="Konten">Konten Organik</option><option value="Boost">Boost</option><option value="Campaign">Campaign</option><option value="Ads">Ads</option></select>
       </div>
     </div>
 
-    <div class="dp-field"><span class="dp-fl">Brand</span><div class="dp-fv"><select id="dp-fbrand" onchange="dps('bId',this.value)"></select></div></div>
-    <div class="dp-field"><span class="dp-fl">Status</span><div class="dp-fv"><select id="dp-fstatus" onchange="dps('status',this.value)"></select></div></div>
+    <div class="dp-field"><span class="dp-fl">Brand</span><div class="dp-fv"><select id="dp-fbrand"></select></div></div>
+    <div class="dp-field"><span class="dp-fl">Status</span><div class="dp-fv"><select id="dp-fstatus"></select></div></div>
     
     <div style="margin-top:24px; font-size:11px; color:var(--text-light); font-weight:800; letter-spacing:1px; border-bottom: 1px solid var(--input-border); padding-bottom:6px;">DAFTAR TUGAS (TO-DO)</div>
     
     <div id="dp-steps-list" style="margin-top:12px;"></div>
     <div style="display:flex; gap:8px; margin-top:12px;">
-        <input type="text" id="new-step-input" class="fi" style="margin-bottom:0; padding:10px 14px;" placeholder="Ketik tugas baru..." onkeypress="if(event.key==='Enter') addStep()">
-        <button class="btn-s" style="padding:10px 18px; font-size:18px; line-height:1; border-radius:10px;" onclick="addStep()">+</button>
+        <input type="text" id="new-step-input" class="fi" style="margin-bottom:0; padding:10px 14px;" placeholder="Ketik tugas baru...">
+        <button class="btn-s" id="dp-add-step-btn" style="padding:10px 18px; font-size:18px; line-height:1; border-radius:10px;">+</button>
     </div>
 
     <div style="margin-top:28px; font-size:11px; color:var(--text-light); font-weight:800; letter-spacing:1px; border-bottom: 1px solid var(--input-border); padding-bottom:6px;">CATATAN & SCRIPT</div>
     
-    <div id="dp-notes-display" style="width:100%; min-height:100px; margin-top:12px; border:1px solid transparent; border-radius:12px; padding:14px; font-size:14px; background:var(--input-bg); white-space:pre-wrap; word-break:break-word; cursor:text; transition:all 0.2s; line-height:1.6;" onclick="editNotes()" title="Klik untuk mengedit naskah/catatan"></div>
-    <textarea id="dp-notes" style="display:none; width:100%; height:150px; margin-top:12px; border:1px solid var(--primary); border-radius:12px; padding:14px; outline:none; font-family:inherit; font-size:14px; resize:vertical; background:var(--modal-bg); color:var(--text-main); line-height:1.6; box-shadow: 0 0 0 3px var(--primary-light);" onblur="saveNotes(this.value)" placeholder="Ketik narasi, catatan kreatif, atau paste link di sini..."></textarea>
+    <div id="dp-notes-display" style="width:100%; min-height:100px; margin-top:12px; border:1px solid transparent; border-radius:12px; padding:14px; font-size:14px; background:var(--input-bg); white-space:pre-wrap; word-break:break-word; cursor:text; transition:all 0.2s; line-height:1.6;" title="Klik untuk mengedit naskah/catatan"></div>
+    <textarea id="dp-notes" style="display:none; width:100%; height:150px; margin-top:12px; border:1px solid var(--primary); border-radius:12px; padding:14px; outline:none; font-family:inherit; font-size:14px; resize:vertical; background:var(--modal-bg); color:var(--text-main); line-height:1.6; box-shadow: 0 0 0 3px var(--primary-light);" placeholder="Ketik narasi, catatan kreatif, atau paste link di sini..."></textarea>
     
   </div>
 </div>
 
-<div class="overlay" id="add-ov" onclick="if(event.target===this) closeAdd()">
+<div class="overlay" id="add-ov">
   <div class="modal">
     <div class="modal-head" style="padding:20px 24px; font-weight:800; font-size:18px; border-bottom:1px solid var(--input-border); color:var(--text-main);">Buat Konten Baru</div>
     <div class="modal-body" style="padding:24px;">
@@ -412,7 +412,7 @@
       </div>
       
       <div style="display:flex; gap:8px; margin-bottom:16px;">
-        <select class="fi" id="m-creator" style="margin-bottom:0; flex:1; background:var(--input-bg);" title="PJ Ide (Pencetus)" onchange="if(this.value === 'manage_creator') { openCreatorList(); this.value=''; }">
+        <select class="fi" id="m-creator" style="margin-bottom:0; flex:1; background:var(--input-bg);" title="PJ Ide (Pencetus)">
              <option value="">Pilih PJ Ide</option>
         </select>
         <select class="fi" id="m-assignee" style="margin-bottom:0; flex:1;" title="PIC Eksekusi">
@@ -422,10 +422,10 @@
 
       <div style="font-size:11px; color:var(--text-light); font-weight:700; margin-bottom:8px; letter-spacing:0.5px;">PILIH FORMAT</div>
       <div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
-        <button class="fi" id="btn-v" style="flex:1; cursor:pointer; margin-bottom:0; font-weight:600; padding:10px 0;" onclick="selType('Video')">Video</button>
-        <button class="fi" id="btn-d" style="flex:1; cursor:pointer; margin-bottom:0; font-weight:600; padding:10px 0;" onclick="selType('Desain')">Desain</button>
-        <button class="fi" id="btn-c" style="flex:1; cursor:pointer; margin-bottom:0; font-weight:600; padding:10px 0;" onclick="selType('Catatan')">Catatan</button>
-        <button class="fi" id="btn-t" style="flex:1; cursor:pointer; margin-bottom:0; font-weight:600; padding:10px 0;" onclick="selType('To-Do')">To-Do</button>
+        <button class="fi" id="btn-v" data-card-type="Video" style="flex:1; cursor:pointer; margin-bottom:0; font-weight:600; padding:10px 0;">Video</button>
+        <button class="fi" id="btn-d" data-card-type="Desain" style="flex:1; cursor:pointer; margin-bottom:0; font-weight:600; padding:10px 0;">Desain</button>
+        <button class="fi" id="btn-c" data-card-type="Catatan" style="flex:1; cursor:pointer; margin-bottom:0; font-weight:600; padding:10px 0;">Catatan</button>
+        <button class="fi" id="btn-t" data-card-type="To-Do" style="flex:1; cursor:pointer; margin-bottom:0; font-weight:600; padding:10px 0;">To-Do</button>
       </div>
       
       <div id="m-datetime-container">
@@ -446,61 +446,61 @@
       </div>
     </div>
     <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; gap:12px; background:var(--input-bg); border-top:1px solid var(--input-border);">
-      <button class="btn-c" onclick="closeAdd()">Batal</button>
-      <button class="btn-s" onclick="saveCard()">Buat Konten</button>
+      <button class="btn-c" id="close-add-btn">Batal</button>
+      <button class="btn-s" id="save-card-btn">Buat Konten</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="brand-ov" onclick="if(event.target===this) closeBrand()">
+<div class="overlay" id="brand-ov">
   <div class="modal">
     <div class="modal-head" id="bm-title" style="padding:20px 24px; font-weight:800; border-bottom:1px solid var(--input-border);">Klien / Brand Baru</div>
     <div class="modal-body" style="padding:24px;">
       <input class="fi" type="text" id="bm-name" placeholder="Ketik nama Brand..." style="font-size:16px; font-weight:600;"/>
     </div>
     <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; gap:12px; background:var(--input-bg); border-top:1px solid var(--input-border);">
-      <button class="btn-c" onclick="closeBrand()">Batal</button>
-      <button class="btn-s" id="bm-save-btn" onclick="saveBrand()">Simpan Brand</button>
+      <button class="btn-c" id="close-brand-btn">Batal</button>
+      <button class="btn-s" id="bm-save-btn">Simpan Brand</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="col-ov" onclick="if(event.target===this) closeCol()">
+<div class="overlay" id="col-ov">
   <div class="modal">
     <div class="modal-head" id="cm-title" style="padding:20px 24px; font-weight:800; border-bottom:1px solid var(--input-border);">Status Pengerjaan Baru</div>
     <div class="modal-body" style="padding:24px;">
       <input class="fi" type="text" id="cm-name" placeholder="Ketik nama status (cth: Revisi)..." style="font-size:16px; font-weight:600;"/>
       <div style="font-size:11px; color:var(--text-light); font-weight:700; margin-bottom:8px; margin-top:8px; letter-spacing:0.5px;">WARNA KOLOM</div>
       <div style="display:flex; align-items:center; gap:16px; background:var(--input-bg); padding:16px; border-radius:12px; border:1px solid var(--input-border);">
-        <input type="color" id="cm-color-wheel" style="width:44px; height:44px; border:none; cursor:pointer; border-radius:50%; padding:0; background:none;" oninput="syncColor(this.value, 'hex')">
-        <input type="text" id="cm-color-hex" style="flex:1; border:none; background:transparent; font-family:monospace; font-weight:700; font-size:16px; outline:none; color:var(--text-main); text-transform:uppercase;" maxlength="7" oninput="syncColor(this.value, 'wheel')">
+        <input type="color" id="cm-color-wheel" style="width:44px; height:44px; border:none; cursor:pointer; border-radius:50%; padding:0; background:none;">
+        <input type="text" id="cm-color-hex" style="flex:1; border:none; background:transparent; font-family:monospace; font-weight:700; font-size:16px; outline:none; color:var(--text-main); text-transform:uppercase;" maxlength="7">
       </div>
     </div>
     <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; gap:12px; background:var(--input-bg); border-top:1px solid var(--input-border);">
-      <button class="btn-c" onclick="closeCol()">Batal</button>
-      <button class="btn-s" onclick="saveCol()">Simpan Status</button>
+      <button class="btn-c" id="close-col-btn">Batal</button>
+      <button class="btn-s" id="save-col-btn">Simpan Status</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="creator-list-ov" onclick="if(event.target===this) closeCreatorList()">
+<div class="overlay" id="creator-list-ov">
   <div class="modal">
     <div class="modal-head" style="padding:20px 24px; font-weight:800; border-bottom:1px solid var(--input-border); color:var(--text-main);">Kelola PJ Ide (Pencetus)</div>
     <div class="modal-body" style="padding:24px;">
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Tambahkan nama orang di luar tim yang sering mencetuskan ide konten.</p>
         <div style="display:flex; gap:8px; margin-bottom:16px;">
-            <input type="text" id="new-creator-name" class="fi" style="margin-bottom:0;" placeholder="Ketik nama PJ Ide baru..." onkeypress="if(event.key==='Enter') addCreator()">
-            <button class="btn-s" style="padding:10px 16px;" onclick="addCreator()">Tambah</button>
+            <input type="text" id="new-creator-name" class="fi" style="margin-bottom:0;" placeholder="Ketik nama PJ Ide baru...">
+            <button class="btn-s" id="add-creator-btn" style="padding:10px 16px;">Tambah</button>
         </div>
         <div id="creator-list-container" style="max-height:300px; overflow-y:auto; border:1px solid var(--input-border); border-radius:8px; padding:8px;"></div>
     </div>
     <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; background:var(--input-bg); border-top:1px solid var(--input-border);">
-        <button class="btn-s" onclick="closeCreatorList()">Selesai</button>
+        <button class="btn-s" id="close-creator-list-btn">Selesai</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="ws-ov" onclick="if(event.target===this) closeWsModal()">
+<div class="overlay" id="ws-ov">
   <div class="modal">
     <div class="modal-head" id="ws-title" style="padding:20px 24px; font-weight:800; border-bottom:1px solid var(--input-border);">Ruang Kerja Baru</div>
     <div class="modal-body" style="padding:24px;">
@@ -508,38 +508,38 @@
       <input class="fi" type="text" id="ws-name" placeholder="Ketik Nama Project..." style="font-size:16px; font-weight:600; margin-bottom:0;"/>
     </div>
     <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; gap:12px; background:var(--input-bg); border-top:1px solid var(--input-border);">
-      <button id="ws-del-btn" class="btn-c" style="color:#e24b4a; margin-right:auto; display:none; border-color:rgba(226,75,74,0.3); background:rgba(226,75,74,0.05);" onclick="confirmDelWs()">Hapus Project</button>
-      <button class="btn-c" onclick="closeWsModal()">Batal</button>
-      <button class="btn-s" onclick="saveWs()">Buat Project</button>
+      <button id="ws-del-btn" class="btn-c" style="color:#e24b4a; margin-right:auto; display:none; border-color:rgba(226,75,74,0.3); background:rgba(226,75,74,0.05);" data-workspace-action="delete">Hapus Project</button>
+      <button class="btn-c" data-workspace-action="close">Batal</button>
+      <button class="btn-s" data-workspace-action="save">Buat Project</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="theme-ov" onclick="if(event.target===this) closeThemeModal()">
+<div class="overlay" id="theme-ov">
   <div class="modal">
     <div class="modal-head" style="padding:20px 24px; font-weight:800; border-bottom:1px solid var(--input-border);">Estetika Tampilan</div>
     <div class="modal-body" style="padding:24px;">
       <div style="font-size:11px; font-weight:800; color:var(--text-light); margin-bottom:12px; letter-spacing:1px;">WARNA AKSEN</div>
       <div style="display:flex; gap:12px; margin-bottom:28px;">
-          <div class="theme-option active" style="background:#534AB7;" onclick="setThemeColor('#534AB7', this)"></div>
-          <div class="theme-option" style="background:#1D9E75;" onclick="setThemeColor('#1D9E75', this)"></div>
-          <div class="theme-option" style="background:#D85A30;" onclick="setThemeColor('#D85A30', this)"></div>
-          <div class="theme-option" style="background:#1a1a1a; border:1px solid #555;" onclick="setThemeColor('#1a1a1a', this)"></div>
-          <input type="color" id="custom-theme-color" style="width:36px; height:36px; border:none; border-radius:50%; cursor:pointer; padding:0; background:none;" onchange="setThemeColor(this.value, null)" title="Warna Kustom">
+          <div class="theme-option active" data-theme-color="#534AB7" style="background:#534AB7;"></div>
+          <div class="theme-option" data-theme-color="#1D9E75" style="background:#1D9E75;"></div>
+          <div class="theme-option" data-theme-color="#D85A30" style="background:#D85A30;"></div>
+          <div class="theme-option" data-theme-color="#1a1a1a" style="background:#1a1a1a; border:1px solid #555;"></div>
+          <input type="color" id="custom-theme-color" style="width:36px; height:36px; border:none; border-radius:50%; cursor:pointer; padding:0; background:none;" title="Warna Kustom">
       </div>
       <div style="font-size:11px; font-weight:800; color:var(--text-light); margin-bottom:12px; letter-spacing:1px;">WALLPAPER PAPAN</div>
       <div id="bg-preview" style="width:100%; height:120px; background:var(--input-bg); border-radius:12px; border:1px solid var(--input-border); margin-bottom:16px; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; color:var(--text-light); font-size:12px;"></div>
       <div style="display:flex; flex-direction:column; gap:10px;">
           <label class="btn-s" style="text-align:center; cursor:pointer; margin:0;">
               Upload Lokal (Max 5MB / GIF Support)
-              <input type="file" accept="image/*" style="display:none;" id="file-bg-input" onchange="handleBgUpload(this)">
+              <input type="file" accept="image/*" style="display:none;" id="file-bg-input">
           </label>
-          <button class="btn-c" id="btn-repo" style="display:none;" onclick="startReposition()">Atur Posisi (Geser)</button>
-          <button class="btn-c" onclick="removeBg()">Hapus Wallpaper</button>
+          <button class="btn-c" id="btn-repo" style="display:none;">Atur Posisi (Geser)</button>
+          <button class="btn-c" id="remove-bg-btn">Hapus Wallpaper</button>
       </div>
     </div>
     <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; gap:12px; background:var(--input-bg); border-top:1px solid var(--input-border);">
-        <button class="btn-s" onclick="closeThemeModal()">Tutup</button>
+        <button class="btn-s" id="close-theme-btn">Tutup</button>
     </div>
   </div>
 </div>
@@ -552,19 +552,19 @@
             <div style="width:100%; height:200px; background:transparent; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:20px;">
                 <canvas id="img-edit-preview-canvas" style="width:100%; max-height:100%; object-fit:contain; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"></canvas>
             </div>
-            <button class="btn-c" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="rotateImg()">
+            <button class="btn-c" id="rotate-img-btn" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                 Putar Gambar 90°
             </button>
         </div>
         <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; gap:12px; background:var(--input-bg); border-top:1px solid var(--input-border);">
-            <button class="btn-c" onclick="cancelImgEdit()">Batal</button>
-            <button class="btn-s" onclick="applyEditedImg()">Terapkan Wallpaper</button>
+            <button class="btn-c" id="cancel-img-edit-btn">Batal</button>
+            <button class="btn-s" id="apply-img-edit-btn">Terapkan Wallpaper</button>
         </div>
     </div>
 </div>
 
-<div class="overlay" id="move-ws-ov" onclick="if(event.target===this) closeMoveWsModal()">
+<div class="overlay" id="move-ws-ov">
   <div class="modal">
     <div class="modal-head" style="padding:20px 24px; font-weight:800; border-bottom:1px solid var(--input-border);">Pindahkan Konten</div>
     <div class="modal-body" style="padding:24px;">
@@ -572,37 +572,37 @@
       <select class="fi" id="move-ws-select" style="margin-bottom:0;"></select>
     </div>
     <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; gap:12px; background:var(--input-bg); border-top:1px solid var(--input-border);">
-      <button class="btn-c" onclick="closeMoveWsModal()">Batal</button>
-      <button class="btn-s" id="move-ws-btn" onclick="moveCardToWs()">Pindahkan</button>
+      <button class="btn-c" id="close-move-ws-btn">Batal</button>
+      <button class="btn-s" id="move-ws-btn">Pindahkan</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="team-ov" onclick="if(event.target===this) closeTeamModal()">
+<div class="overlay" id="team-ov">
   <div class="modal">
     <div class="modal-head" style="padding:20px 24px; font-weight:800; border-bottom:1px solid var(--input-border); color:var(--text-main);">Kelola Anggota Tim</div>
     <div class="modal-body" id="team-list" style="padding:24px; max-height:400px; overflow-y:auto;"></div>
     <div class="modal-foot" style="padding:16px 24px; display:flex; justify-content:flex-end; background:var(--input-bg); border-top:1px solid var(--input-border);">
-        <button class="btn-s" onclick="closeTeamModal()">Selesai</button>
+        <button class="btn-s" id="close-team-btn">Selesai</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="sync-audit-ov" onclick="if(event.target===this) closeSyncAudit()">
+<div class="overlay" id="sync-audit-ov">
   <div class="modal sync-audit-modal">
     <div class="sync-audit-header">
       <div>
         <div class="sync-audit-title">Tinjauan Sinkronisasi</div>
         <div id="sync-audit-last-run" class="sync-audit-meta">Audit belum dimuat</div>
       </div>
-      <button class="icon-btn" onclick="closeSyncAudit()" aria-label="Tutup tinjauan audit" title="Tutup">
+      <button class="icon-btn" id="close-sync-audit-btn" aria-label="Tutup tinjauan audit" title="Tutup">
         <span class="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
     </div>
     <div class="sync-audit-body">
       <p class="sync-audit-intro">Temuan hanya berupa saran. Tidak ada kartu yang dihapus otomatis. Arsip dan penghapusan permanen hanya berlaku setelah Anda memilihnya.</p>
       <div class="sync-audit-toolbar">
-        <button class="btn-c" id="sync-audit-refresh-btn" onclick="refreshSyncAudit()">Muat ulang laporan</button>
+        <button class="btn-c" id="sync-audit-refresh-btn">Muat ulang laporan</button>
       </div>
       <div id="sync-audit-list" class="sync-audit-list" aria-live="polite"></div>
     </div>
@@ -611,7 +611,7 @@
 
 <div id="ctx-menu" class="ctx-menu"></div>
 
-<div class="overlay" id="msg-ov" onclick="if(event.target===this && document.getElementById('msg-cancel').style.display === 'none') document.getElementById('msg-ok').click()" style="z-index: 10000;">
+<div class="overlay" id="msg-ov" style="z-index: 10000;">
   <div class="modal" style="max-width: 360px; text-align: center;">
     <div style="padding: 32px 24px 16px;"><div id="msg-text" style="font-weight: 500; font-size: 15px; color: var(--text-main); line-height: 1.6;"></div></div>
     <div style="padding: 16px 24px 24px; display: flex; gap: 12px; justify-content: center;">

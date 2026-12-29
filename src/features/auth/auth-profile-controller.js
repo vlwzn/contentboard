@@ -16,7 +16,10 @@ export function createAuthProfileController({
         const user = getUser();
         const avatar = documentRef.getElementById('user-avatar');
         if (user && user.photoURL) {
-            avatar.innerHTML = `<img src="${user.photoURL}" style="width:100%; height:100%; border-radius:inherit; object-fit:cover;" onerror="this.outerHTML='${user.name.charAt(0).toUpperCase()}'">`;
+            avatar.innerHTML = `<img src="${user.photoURL}" style="width:100%; height:100%; border-radius:inherit; object-fit:cover;">`;
+            avatar.querySelector('img').addEventListener('error', event => {
+                event.currentTarget.replaceWith(documentRef.createTextNode(user.name.charAt(0).toUpperCase()));
+            }, { once: true });
         } else {
             avatar.textContent = user ? user.name.charAt(0).toUpperCase() : 'A';
         }

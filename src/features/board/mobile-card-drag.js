@@ -53,8 +53,7 @@ export function initializeMobileCardDrag({
         event.preventDefault();
 
         if (!touchDragClone) {
-            const dragAttr = touchDragCard.getAttribute('ondragstart');
-            if (dragAttr) setDraggedCardId(dragAttr.match(/'([^']+)'/)[1]);
+            setDraggedCardId(touchDragCard.dataset.id);
 
             touchDragCard.style.transform = '';
             touchDragCard.style.transition = '';
@@ -102,19 +101,16 @@ export function initializeMobileCardDrag({
 
             const draggedCardId = getDraggedCardId();
             if (column && draggedCardId) {
-                const dropAttr = column.getAttribute('ondrop');
-                if (dropAttr) {
-                    const columnId = dropAttr.match(/'([^']+)'/)[1];
-                    const cards = getCards();
-                    const cardIndex = cards.findIndex(card => card.id === draggedCardId);
-                    if (cardIndex > -1) {
-                        const [card] = cards.splice(cardIndex, 1);
-                        card.status = columnId;
-                        cards.push(card);
-                        documentRef.getElementById('sort-by').value = 'manual';
-                        renderBoard();
-                        syncToFirebase();
-                    }
+                const columnId = column.dataset.columnId;
+                const cards = getCards();
+                const cardIndex = cards.findIndex(card => card.id === draggedCardId);
+                if (columnId && cardIndex > -1) {
+                    const [card] = cards.splice(cardIndex, 1);
+                    card.status = columnId;
+                    cards.push(card);
+                    documentRef.getElementById('sort-by').value = 'manual';
+                    renderBoard();
+                    syncToFirebase();
                 }
             }
             documentRef.querySelectorAll('.col').forEach(element => { element.style.borderLeft = ''; });

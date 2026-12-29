@@ -94,5 +94,22 @@ export function createWorkspaceManagementController({
         });
     }
 
+    const workspaceActions = {
+        new: () => openWsModal(false),
+        edit: () => openWsModal(true),
+        delete: confirmDelWs,
+        close: closeWsModal,
+        save: saveWs
+    };
+    documentRef.querySelectorAll('[data-workspace-action]').forEach(button => {
+        const action = workspaceActions[button.dataset.workspaceAction];
+        if (!action) throw new Error(`Unknown workspace action: ${button.dataset.workspaceAction}`);
+        button.addEventListener('click', action);
+    });
+    const workspaceOverlay = documentRef.getElementById('ws-ov');
+    workspaceOverlay.addEventListener('click', event => {
+        if (event.target === workspaceOverlay) closeWsModal();
+    });
+
     return { closeWsModal, confirmDelWs, openWsModal, saveWs };
 }

@@ -33,7 +33,8 @@ export function createCardTransferController({
         const targetWsId = documentRef.getElementById('move-ws-select').value;
         const cardIndex = getCards().findIndex(card => card.id === cardToMoveId);
         if (cardIndex === -1) return;
-        const cardToMove = JSON.parse(JSON.stringify(getCards()[cardIndex]));
+        const originalCard = getCards()[cardIndex];
+        const cardToMove = JSON.parse(JSON.stringify(originalCard));
         const button = documentRef.getElementById('move-ws-btn');
         try {
             button.textContent = 'Memindahkan...';
@@ -53,7 +54,7 @@ export function createCardTransferController({
             showMsg('Berhasil dipindahkan!');
             renderBoard();
         } catch (error) {
-            getCards().splice(cardIndex, 0, cardToMove);
+            getCards().splice(cardIndex, 0, originalCard);
             syncToFirebase();
             renderBoard();
             showMsg('Gagal: ' + error.message);

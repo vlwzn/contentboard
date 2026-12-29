@@ -43,7 +43,7 @@ export function renderCard(c, { brands, columns, wsMembers }) {
         const picUser = wsMembers[c.assignee];
         let avaImg = '';
         if (picUser.photoURL) {
-            avaImg = `<img src="${picUser.photoURL}" class="pic-avatar-mini" title="PIC: ${picUser.name}" onerror="this.outerHTML='<div class=\\'pic-avatar-mini\\' title=\\'PIC: ${picUser.name}\\'>${picUser.name.charAt(0).toUpperCase()}</div>'">`;
+            avaImg = `<img src="${picUser.photoURL}" data-avatar-fallback="${picUser.name.charAt(0).toUpperCase()}" class="pic-avatar-mini" title="PIC: ${picUser.name}">`;
         } else {
             avaImg = `<div class="pic-avatar-mini" title="PIC: ${picUser.name}">${picUser.name.charAt(0).toUpperCase()}</div>`;
         }
@@ -58,12 +58,12 @@ export function renderCard(c, { brands, columns, wsMembers }) {
                 sourceUrl.hostname === 'docs.google.com' &&
                 sourceUrl.pathname.startsWith('/spreadsheets/d/')) {
                 const safeHref = sourceUrl.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-                sheetLink = `<a class="source-sheet-link" href="${safeHref}" target="_blank" rel="noopener noreferrer" draggable="false" title="Buka baris sumber di Google Sheets" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>Sheet</a>`;
+                sheetLink = `<a class="source-sheet-link" href="${safeHref}" target="_blank" rel="noopener noreferrer" draggable="false" data-stop-card-open title="Buka baris sumber di Google Sheets"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>Sheet</a>`;
             }
         } catch (error) {
             console.warn('Invalid source sheet URL on card:', c.id);
         }
     }
 
-    return `<div class="card" data-id="${c.id}" draggable="true" ondragstart="dragCard(event,'${c.id}')" ondragend="dragEndCard(event)" ondragover="allowDrop(event); dragOverCard(event,'${c.id}')" ondragleave="dragLeaveCard(event)" ondrop="dropOnCard(event,'${c.id}')" onclick="selCard('${c.id}')" oncontextmenu="showCtxMenu(event,'card','${c.id}')"><div class="card-badges"><span class="tbadge ${typeClass}">${contentTypeLabel(c.type)}</span>${objBadge}${urgBadge}${sheetLink}</div>${dt}<div class="card-title">${c.title}</div>${prog}<div class="card-foot" style="justify-content:space-between;"><div style="display:flex; align-items:center; gap:0; overflow:hidden;"><span class="cfoot-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.n || 'Umum'}</span></div>${picHtml}</div></div>`;
+    return `<div class="card" data-id="${c.id}" draggable="true"><div class="card-badges"><span class="tbadge ${typeClass}">${contentTypeLabel(c.type)}</span>${objBadge}${urgBadge}${sheetLink}</div>${dt}<div class="card-title">${c.title}</div>${prog}<div class="card-foot" style="justify-content:space-between;"><div style="display:flex; align-items:center; gap:0; overflow:hidden;"><span class="cfoot-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.n || 'Umum'}</span></div>${picHtml}</div></div>`;
 }

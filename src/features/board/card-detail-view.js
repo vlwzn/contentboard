@@ -24,7 +24,10 @@ export function renderCardDetail({ card, columns, members, creators, linkify, re
     const member = members[card.assignee];
     const dpAva = document.getElementById('dp-pic-avatar');
     if (member && member.photoURL) {
-        dpAva.innerHTML = `<img src="${member.photoURL}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.outerHTML='${member.name.charAt(0).toUpperCase()}'">`;
+        dpAva.innerHTML = `<img src="${member.photoURL}" data-avatar-fallback="${member.name.charAt(0).toUpperCase()}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        dpAva.querySelector('img').addEventListener('error', event => {
+            event.currentTarget.replaceWith(document.createTextNode(member.name.charAt(0).toUpperCase()));
+        }, { once: true });
     } else {
         dpAva.textContent = member ? member.name.charAt(0).toUpperCase() : '?';
     }

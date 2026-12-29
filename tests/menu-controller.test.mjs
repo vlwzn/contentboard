@@ -34,6 +34,9 @@ class FakeDocument extends FakeElement {
         this.avatarToggle = new FakeElement('user-avatar', { menuToggle: 'user-menu' });
         this.projectToggle = new FakeElement('project-btn', { menuToggle: 'proj-menu' });
         this.filterToggle = new FakeElement('filter-btn', { menuToggle: 'filter-panel' });
+        this.darkModeAction = new FakeElement('', { menuAction: 'toggleDarkMode' });
+        this.shareAction = new FakeElement('', { menuAction: 'generateShareLink' });
+        this.teamAction = new FakeElement('', { menuAction: 'openTeamModal' });
     }
 
     getElementById(id) {
@@ -47,6 +50,7 @@ class FakeDocument extends FakeElement {
     querySelectorAll(selector) {
         if (selector === '.custom-dropdown') return [this.userMenu, this.projectMenu];
         if (selector === '[data-menu-toggle]') return [this.avatarToggle, this.projectToggle, this.filterToggle];
+        if (selector === '[data-menu-action]') return [this.darkModeAction, this.shareAction, this.teamAction];
         return [];
     }
 }
@@ -56,7 +60,8 @@ test('menu toggles stay exclusive and outside click closes menus and filter', ()
     let hiddenContextMenuCount = 0;
     const { toggleMenu } = createMenuController({
         documentRef,
-        hideCtxMenu: () => hiddenContextMenuCount++
+        hideCtxMenu: () => hiddenContextMenuCount++,
+        menuActions: { toggleDarkMode() {}, generateShareLink() {}, openTeamModal() {} }
     });
     let propagationStopped = false;
 
@@ -72,6 +77,10 @@ test('menu toggles stay exclusive and outside click closes menus and filter', ()
     assert.equal(documentRef.projectMenu.classList.contains('show'), false);
     assert.equal(documentRef.filterPanel.classList.contains('show'), true);
 
+    let panelPropagationStopped = false;
+    documentRef.filterPanel.dispatch('click', { stopPropagation: () => { panelPropagationStopped = true; } });
+    assert.equal(panelPropagationStopped, true);
+
     toggleMenu('proj-menu', { stopPropagation() {} });
     assert.equal(documentRef.filterPanel.classList.contains('show'), false);
     assert.equal(documentRef.projectMenu.classList.contains('show'), true);
@@ -81,4 +90,24 @@ test('menu toggles stay exclusive and outside click closes menus and filter', ()
     assert.equal(documentRef.projectMenu.classList.contains('show'), false);
     assert.equal(documentRef.filterPanel.classList.contains('show'), false);
     assert.equal(hiddenContextMenuCount, 1);
+});
+
+test('account menu actions invoke their registered handlers', () => {
+    const documentRef = new FakeDocument();
+    const actions = [];
+    createMenuController({
+        documentRef,
+        hideCtxMenu() {},
+        menuActions: {
+            toggleDarkMode: () => actions.push('toggleDarkMode'),
+            generateShareLink: () => actions.push('generateShareLink'),
+            openTeamModal: () => actions.push('openTeamModal')
+        }
+    });
+
+    documentRef.darkModeAction.dispatch('click');
+    documentRef.shareAction.dispatch('click');
+    documentRef.teamAction.dispatch('click');
+
+    assert.deepEqual(actions, ['toggleDarkMode', 'generateShareLink', 'openTeamModal']);
 });

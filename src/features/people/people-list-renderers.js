@@ -10,8 +10,8 @@ export function renderCreatorListView(creators) {
                 ${c.name}
             </div>
             <div style="display:flex; gap:6px;">
-                <button class="btn-c" style="padding:4px 8px; font-size:11px;" onclick="editCreator('${c.id}')">Edit</button>
-                <button class="btn-c" style="padding:4px 8px; font-size:11px; color:#e24b4a; border-color:rgba(226,75,74,0.3); background:rgba(226,75,74,0.05);" onclick="delCreator('${c.id}')">Hapus</button>
+                <button class="btn-c" data-creator-action="edit" data-creator-id="${c.id}" style="padding:4px 8px; font-size:11px;">Edit</button>
+                <button class="btn-c" data-creator-action="delete" data-creator-id="${c.id}" style="padding:4px 8px; font-size:11px; color:#e24b4a; border-color:rgba(226,75,74,0.3); background:rgba(226,75,74,0.05);">Hapus</button>
             </div>
         </div>
     `).join('');
@@ -23,13 +23,13 @@ export function renderTeamListView({ members, userId, isOwner }) {
         const isMe = id === userId;
         const canRemove = isOwner && !isMe;
         const mem = members[id];
-        const avaNode = mem.photoURL ? `<img src="${mem.photoURL}" class="pic-avatar-mini" style="margin:0; border:none; object-fit:cover;" onerror="this.outerHTML='<div class=\\'pic-avatar-mini\\' style=\\'margin:0;\\'>${mem.name.charAt(0).toUpperCase()}</div>'"/>` : `<div class="pic-avatar-mini" style="margin:0;">${mem.name.charAt(0).toUpperCase()}</div>`;
+        const avaNode = mem.photoURL ? `<img src="${mem.photoURL}" data-avatar-fallback="${mem.name.charAt(0).toUpperCase()}" class="pic-avatar-mini" style="margin:0; border:none; object-fit:cover;"/>` : `<div class="pic-avatar-mini" style="margin:0;">${mem.name.charAt(0).toUpperCase()}</div>`;
         html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--input-border);">
             <div style="display:flex; align-items:center; gap:10px;">
                 ${avaNode}
                 <div style="font-weight:600; color:var(--text-main); font-size:13px;">${mem.name} ${isMe ? '<span style="color:var(--primary);">(Anda)</span>' : ''}</div>
             </div>
-            ${canRemove ? `<button class="btn-c" style="padding:6px 12px; font-size:11px; color:#e24b4a; border-color:rgba(226,75,74,0.3); background:rgba(226,75,74,0.05);" onclick="removeMember('${id}')">Keluarkan</button>` : ''}
+            ${canRemove ? `<button class="btn-c" data-member-action="remove" data-member-id="${id}" style="padding:6px 12px; font-size:11px; color:#e24b4a; border-color:rgba(226,75,74,0.3); background:rgba(226,75,74,0.05);">Keluarkan</button>` : ''}
         </div>`;
     }
     return html || '<div class="empty">Belum ada anggota.</div>';

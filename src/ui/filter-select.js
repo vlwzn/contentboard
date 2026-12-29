@@ -1,11 +1,11 @@
-export function refreshFilterSelect(selectOrId) {
+export function refreshFilterSelect(selectOrId, documentRef = document) {
     const select = typeof selectOrId === 'string'
-        ? document.getElementById(selectOrId)
+        ? documentRef.getElementById(selectOrId)
         : selectOrId;
     if (!select) return;
 
-    const label = document.getElementById(`${select.id}-label`);
-    const options = document.getElementById(`${select.id}-options`);
+    const label = documentRef.getElementById(`${select.id}-label`);
+    const options = documentRef.getElementById(`${select.id}-options`);
     if (!label || !options) return;
 
     const selectedOption = select.options[select.selectedIndex];
@@ -23,30 +23,30 @@ export function refreshFilterSelect(selectOrId) {
             event.stopPropagation();
             select.value = option.value;
             select.dispatchEvent(new Event('change', { bubbles: true }));
-            closeFilterSelect(select.id);
-            document.getElementById(`${select.id}-trigger`)?.focus();
+            closeFilterSelect(select.id, documentRef);
+            documentRef.getElementById(`${select.id}-trigger`)?.focus();
         });
         options.append(item);
     });
 }
 
-export function refreshAllFilterSelects() {
-    document.querySelectorAll('.filter-native-select').forEach(refreshFilterSelect);
+export function refreshAllFilterSelects(documentRef = document) {
+    documentRef.querySelectorAll('.filter-native-select').forEach(select => refreshFilterSelect(select, documentRef));
 }
 
-export function closeFilterSelect(selectId) {
-    document.getElementById(`${selectId}-options`)?.classList.remove('show');
-    document.getElementById(`${selectId}-trigger`)?.setAttribute('aria-expanded', 'false');
+export function closeFilterSelect(selectId, documentRef = document) {
+    documentRef.getElementById(`${selectId}-options`)?.classList.remove('show');
+    documentRef.getElementById(`${selectId}-trigger`)?.setAttribute('aria-expanded', 'false');
 }
 
-export function toggleFilterSelect(selectId, event) {
+export function toggleFilterSelect(selectId, event, documentRef = document) {
     event.stopPropagation();
-    const options = document.getElementById(`${selectId}-options`);
-    const trigger = document.getElementById(`${selectId}-trigger`);
+    const options = documentRef.getElementById(`${selectId}-options`);
+    const trigger = documentRef.getElementById(`${selectId}-trigger`);
     const shouldOpen = !options.classList.contains('show');
 
-    document.querySelectorAll('.filter-select-options.show').forEach(menu => {
-        closeFilterSelect(menu.id.replace(/-options$/, ''));
+    documentRef.querySelectorAll('.filter-select-options.show').forEach(menu => {
+        closeFilterSelect(menu.id.replace(/-options$/, ''), documentRef);
     });
     if (!shouldOpen) return;
 
@@ -55,16 +55,24 @@ export function toggleFilterSelect(selectId, event) {
     options.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
 }
 
-export function initializeFilterSelects() {
-    document.querySelectorAll('.filter-native-select').forEach(select => {
-        select.addEventListener('change', () => refreshFilterSelect(select));
-        refreshFilterSelect(select);
+export function initializeFilterSelects({ documentRef = document, onChange = () => {} } = {}) {
+    documentRef.querySelectorAll('.filter-native-select').forEach(select => {
+        select.addEventListener('change', () => {
+            refreshFilterSelect(select, documentRef);
+            onChange(select);
+        });
+        refreshFilterSelect(select, documentRef);
     });
-
-    document.addEventListener('click', event => {
-        document.querySelectorAll('.filter-select-options.show').forEach(options => {
+    documentRef.querySelectorAll('[data-filter-select]').forEach(trigger => {
+        trigger.addEventListener('click', event => toggleFilterSelect(trigger.dataset.filterSelect, event, documentRef));
+    });
+    documentRef.getElementById('filter-month')?.addEventListener('change', () => {
+        onChange(documentRef.getElementById('filter-month'));
+    });
+    documentRef.addEventListener('click', event => {
+        documentRef.querySelectorAll('.filter-select-options.show').forEach(options => {
             if (!options.parentElement.contains(event.target)) {
-                closeFilterSelect(options.id.replace(/-options$/, ''));
+                closeFilterSelect(options.id.replace(/-options$/, ''), documentRef);
             }
         });
     });

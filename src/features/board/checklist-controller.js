@@ -13,7 +13,19 @@ export function createChecklistController({
     }
 
     function renderSteps(card) {
-        documentRef.getElementById('dp-steps-list').innerHTML = (card.steps || []).map((step, index) => `<div class="step-item" draggable="true" ondragstart="dragStep(event, ${index})" ondragend="dragEndStep(event)" ondragover="allowDrop(event); dragOverStep(event);" ondragleave="dragLeaveStep(event)" ondrop="dropStep(event, ${index})"><span class="drag-handle">⠿</span><input type="checkbox" ${step.done ? 'checked' : ''} onchange="toggleStep(${index})"><input class="step-input" type="text" value="${step.text.replace(/"/g, '&quot;')}" onblur="updateStepText(${index}, this.value)" style="${step.done ? 'text-decoration:line-through;color:var(--text-light);' : ''}"><button class="step-del" onclick="delStep(${index})">×</button></div>`).join('');
+        const list = documentRef.getElementById('dp-steps-list');
+        list.innerHTML = (card.steps || []).map((step, index) => `<div class="step-item" data-step-index="${index}" draggable="true"><span class="drag-handle">⠿</span><input type="checkbox" ${step.done ? 'checked' : ''}><input class="step-input" type="text" value="${step.text.replace(/"/g, '&quot;')}" style="${step.done ? 'text-decoration:line-through;color:var(--text-light);' : ''}"><button class="step-del">×</button></div>`).join('');
+        list.querySelectorAll('.step-item').forEach(item => {
+            const index = Number(item.dataset.stepIndex);
+            item.addEventListener('dragstart', event => dragStep(event, index));
+            item.addEventListener('dragend', dragEndStep);
+            item.addEventListener('dragover', dragOverStep);
+            item.addEventListener('dragleave', dragLeaveStep);
+            item.addEventListener('drop', event => dropStep(event, index));
+            item.querySelector('input[type="checkbox"]').addEventListener('change', () => toggleStep(index));
+            item.querySelector('.step-input').addEventListener('blur', event => updateStepText(index, event.currentTarget.value));
+            item.querySelector('.step-del').addEventListener('click', () => deleteStep(index));
+        });
     }
 
     function updateStepText(index, value) {

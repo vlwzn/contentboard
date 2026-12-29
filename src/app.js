@@ -1,10 +1,10 @@
-import { initializeFilterSelects, refreshAllFilterSelects, refreshFilterSelect, toggleFilterSelect } from './ui/filter-select.js';
+import { initializeFilterSelects, refreshAllFilterSelects } from './ui/filter-select.js';
 import { renderDashboard as renderDashboardView } from './features/board/dashboard.js';
 import { filterCards } from './features/board/board-filters.js';
 import { renderBoardColumns } from './features/board/board-renderer.js';
 import { renderCard } from './features/board/card-renderer.js';
 import { renderBrandOptions, renderBrandTabs } from './features/board/brand-renderer.js';
-import { initializeAssigneeFilter, toggleAssigneeFilter } from './features/people/assignee-filter.js';
+import { initializeAssigneeFilter } from './features/people/assignee-filter.js';
 import { setupPWA } from './ui/pwa-setup.js';
 import { initializeThemeEditor } from './ui/theme-editor.js';
 import { renderSyncAuditView } from './features/sync-audit/sync-audit-view.js';
@@ -72,15 +72,36 @@ let aB='all', selId=null;
 // HELPER: UTILS & UI
 window.allowDrop = (e) => { e.preventDefault(); e.stopPropagation(); };
 window.hideCtxMenu = () => { const ctx = document.getElementById('ctx-menu'); if (ctx) ctx.style.display = 'none'; };
+function bindAvatarFallbacks(container) {
+    container.querySelectorAll('img[data-avatar-fallback]').forEach(image => {
+        image.addEventListener('error', () => {
+            const fallback = document.createElement('div');
+            fallback.className = image.className;
+            fallback.title = image.title;
+            fallback.style.cssText = image.style.cssText;
+            fallback.textContent = image.dataset.avatarFallback;
+            image.replaceWith(fallback);
+        }, { once: true });
+    });
+}
 const menuController = createMenuController({
     documentRef: document,
-    hideCtxMenu: () => window.hideCtxMenu()
+    hideCtxMenu: () => window.hideCtxMenu(),
+    menuActions: {
+        toggleDarkMode: () => window.toggleDarkMode(),
+        openThemeModal: () => window.openThemeModal(),
+        changeUsername: () => window.changeUsername(),
+        changeAvatar: () => window.changeAvatar(),
+        showLogoutMenu: () => window.showLogoutMenu(),
+        generateShareLink: () => window.generateShareLink(),
+        openTeamModal: () => window.openTeamModal()
+    }
 });
 Object.assign(window, menuController);
 
-window.toggleFilterSelect = toggleFilterSelect;
-initializeFilterSelects();
-window.toggleAssigneeFilter = toggleAssigneeFilter;
+initializeFilterSelects({
+    onChange: select => select.id === 'dashboard-pic-filter' ? window.renderDashboard() : window.renderBoard()
+});
 initializeAssigneeFilter();
 
 window.showMsg = (txt, cb) => {
@@ -115,6 +136,7 @@ window.resetFilters = () => {
     renderBoard();
     document.getElementById('filter-panel').classList.remove('show');
 };
+document.getElementById('reset-filters-btn').addEventListener('click', window.resetFilters);
 
 // ================= FILTER LOGIC UNTUK PDF & BOARD =================
 let searchDebounce;
@@ -308,6 +330,23 @@ function renderWsSelector() {
     cont.innerHTML = view.ownedProjectsHtml;
     sharedHead.style.display = view.sharedHeaderDisplay;
     sharedCont.innerHTML = view.sharedProjectsHtml;
+    cont.querySelectorAll('.proj-item[data-workspace-owner="true"]').forEach(item => {
+        const index = Number(item.dataset.workspaceIndex);
+        item.addEventListener('click', () => window.switchWorkspace(item.dataset.workspaceId, true));
+        item.addEventListener('dragstart', event => window.dragWs(event, index));
+        item.addEventListener('dragover', event => {
+            window.allowDrop(event);
+            window.dragOverWs(event);
+        });
+        item.addEventListener('dragleave', window.dragLeaveWs);
+        item.addEventListener('drop', event => window.dropWs(event, index));
+    });
+    sharedCont.querySelectorAll('.proj-item[data-workspace-owner="false"]').forEach(item => {
+        item.addEventListener('click', () => window.switchWorkspace(item.dataset.workspaceId, false));
+        item.querySelector('[data-leave-shared]').addEventListener('click', event => {
+            window.leaveShared(item.querySelector('[data-leave-shared]').dataset.leaveShared, event);
+        });
+    });
 }
 
 const workspaceOrderController = createWorkspaceOrderController({
@@ -403,6 +442,10 @@ window.switchWorkspace = (wsId, ownerFlag) => {
 window.renderCreatorList = () => {
     const cont = document.getElementById('creator-list-container');
     cont.innerHTML = renderCreatorListView(creators);
+    cont.querySelectorAll('[data-creator-action]').forEach(button => {
+        const action = button.dataset.creatorAction === 'edit' ? window.editCreator : window.delCreator;
+        button.addEventListener('click', () => action(button.dataset.creatorId));
+    });
 };
 
 // ====================================================================
@@ -410,6 +453,10 @@ window.renderCreatorList = () => {
 window.renderTeamList = () => {
     const container = document.getElementById('team-list'); if(!container) return;
     container.innerHTML = renderTeamListView({ members: wsMembers, userId: myUser.id, isOwner });
+    container.querySelectorAll('[data-member-action="remove"]').forEach(button => {
+        button.addEventListener('click', () => window.removeMember(button.dataset.memberId));
+    });
+    bindAvatarFallbacks(container);
 };
 
 const {
@@ -537,17 +584,30 @@ window.showCtxMenu = (e, type, id) => {
     e.preventDefault(); e.stopPropagation(); 
     const ctx = document.getElementById('ctx-menu'); 
     ctx.style.display = 'flex'; 
-    if (type === 'col') ctx.innerHTML = `<button class="ctx-item" onclick="openCol('${id}'); hideCtxMenu()">Edit Status</button><div class="ctx-hr"></div><button class="ctx-item danger" onclick="confirmDelCol('${id}'); hideCtxMenu()">Hapus Status</button>`; 
-    else if (type === 'brand') ctx.innerHTML = `<button class="ctx-item" onclick="openEditBrand('${id}'); hideCtxMenu()">Edit Brand</button><div class="ctx-hr"></div><button class="ctx-item danger" onclick="confirmDelBrand('${id}'); hideCtxMenu()">Hapus Brand</button>`; 
+    if (type === 'col') ctx.innerHTML = `<button class="ctx-item" data-context-action="edit-column" data-context-id="${id}">Edit Status</button><div class="ctx-hr"></div><button class="ctx-item danger" data-context-action="delete-column" data-context-id="${id}">Hapus Status</button>`;
+    else if (type === 'brand') ctx.innerHTML = `<button class="ctx-item" data-context-action="edit-brand" data-context-id="${id}">Edit Brand</button><div class="ctx-hr"></div><button class="ctx-item danger" data-context-action="delete-brand" data-context-id="${id}">Hapus Brand</button>`;
     else if (type === 'card') {
         selId = id; 
-        ctx.innerHTML = `<button class="ctx-item" onclick="selCard('${id}'); hideCtxMenu()">Edit Konten</button><button class="ctx-item" onclick="openMoveWsModal('${id}'); hideCtxMenu()">Pindah Project</button><div class="ctx-hr"></div><button class="ctx-item danger" onclick="delCurCard();hideCtxMenu()">Hapus Konten</button>`; 
+        ctx.innerHTML = `<button class="ctx-item" data-context-action="edit-card" data-context-id="${id}">Edit Konten</button><button class="ctx-item" data-context-action="move-card" data-context-id="${id}">Pindah Project</button><div class="ctx-hr"></div><button class="ctx-item danger" data-context-action="delete-card">Hapus Konten</button>`;
     }
     let x = e.clientX, y = e.clientY; 
     if (x + ctx.offsetWidth > window.innerWidth) x = window.innerWidth - ctx.offsetWidth - 10; 
     if (y + ctx.offsetHeight > window.innerHeight) y = window.innerHeight - ctx.offsetHeight - 10; 
     ctx.style.left = x + 'px'; ctx.style.top = y + 'px'; 
 };
+document.getElementById('ctx-menu').addEventListener('click', event => {
+    const button = event.target.closest('[data-context-action]');
+    if (!button) return;
+    const { contextAction, contextId } = button.dataset;
+    if (contextAction === 'edit-column') window.openCol(contextId);
+    else if (contextAction === 'delete-column') window.confirmDelCol(contextId);
+    else if (contextAction === 'edit-brand') window.openEditBrand(contextId);
+    else if (contextAction === 'delete-brand') window.confirmDelBrand(contextId);
+    else if (contextAction === 'edit-card') window.selCard(contextId);
+    else if (contextAction === 'move-card') window.openMoveWsModal(contextId);
+    else if (contextAction === 'delete-card') window.delCurCard();
+    window.hideCtxMenu();
+});
 
 window.cols = (t) => columns; 
 function renderPageView() {
@@ -604,7 +664,19 @@ window.dropB = (e, targetIdx) => {
 };
 
 window.renderTabs = () => {
-    document.getElementById('brand-tabs').innerHTML = renderBrandTabs(brands, aB);
+    const brandTabs = document.getElementById('brand-tabs');
+    brandTabs.innerHTML = renderBrandTabs(brands, aB);
+    brandTabs.querySelectorAll('.btab').forEach(tab => {
+        const brandId = tab.dataset.brandId || 'all';
+        tab.addEventListener('click', () => window.setB(brandId));
+        if (!tab.dataset.brandId) return;
+        const index = Number(tab.dataset.brandIndex);
+        tab.addEventListener('dragstart', event => window.dragB(event, index));
+        tab.addEventListener('dragover', window.allowDrop);
+        tab.addEventListener('drop', event => window.dropB(event, index));
+        tab.addEventListener('contextmenu', event => window.showCtxMenu(event, 'brand', brandId));
+    });
+    brandTabs.querySelector('[data-add-brand]').addEventListener('click', window.openBrand);
     const options = renderBrandOptions(brands);
     const modalBrand = document.getElementById('m-brand');
     if (modalBrand) modalBrand.innerHTML = options;
@@ -631,6 +703,50 @@ window.renderBoard = () => {
     const collapsedState = JSON.parse(localStorage.getItem(`cb_collapsed_cols_${activeWsId}`)) || {};
 
     board.innerHTML = renderBoardColumns(columns, vis, sortBy, collapsedState, window.cardH);
+    board.querySelectorAll('.card').forEach(card => {
+        const id = card.dataset.id;
+        card.addEventListener('dragstart', event => window.dragCard(event, id));
+        card.addEventListener('dragend', window.dragEndCard);
+        card.addEventListener('dragover', event => {
+            window.allowDrop(event);
+            window.dragOverCard(event, id);
+        });
+        card.addEventListener('dragleave', window.dragLeaveCard);
+        card.addEventListener('drop', event => window.dropOnCard(event, id));
+        card.addEventListener('click', event => {
+            if (!event.target.closest('[data-stop-card-open]')) window.selCard(id);
+        });
+        card.addEventListener('contextmenu', event => window.showCtxMenu(event, 'card', id));
+        card.querySelectorAll('[data-stop-card-open]').forEach(link => {
+            link.addEventListener('click', event => event.stopPropagation());
+            link.addEventListener('mousedown', event => event.stopPropagation());
+        });
+    });
+    board.querySelectorAll('[data-drop-card]').forEach(column => {
+        column.addEventListener('dragover', window.allowDrop);
+        column.addEventListener('drop', event => window.dropCard(event, column.dataset.dropCard));
+    });
+    board.querySelectorAll('[data-column-header]').forEach(header => {
+        const id = header.dataset.columnId;
+        header.addEventListener('dragstart', event => window.dragCol(event, id));
+        header.addEventListener('dragend', window.dragEndCol);
+        header.addEventListener('dragover', event => {
+            window.allowDrop(event);
+            window.dragOverCol(event, id);
+        });
+        header.addEventListener('dragleave', window.dragLeaveCol);
+        header.addEventListener('drop', event => window.dropCol(event, id));
+        header.addEventListener('contextmenu', event => window.showCtxMenu(event, 'col', id));
+        if (header.classList.contains('collapsed-head')) {
+            header.addEventListener('click', () => window.toggleCol(id));
+        }
+        header.querySelector('.col-toggle').addEventListener('click', event => {
+            event.stopPropagation();
+            window.toggleCol(id);
+        });
+    });
+    board.querySelector('.add-col-btn').addEventListener('click', () => window.openCol());
+    bindAvatarFallbacks(board);
     board.querySelectorAll('.col-body').forEach(body => {
         const scrollTop = columnScrollTops.get(body.dataset.colId);
         if (scrollTop !== undefined) body.scrollTop = scrollTop;
@@ -739,5 +855,112 @@ let dpTx = 0, dpTy = 0; const dpEl = document.getElementById('dp'), dpBody = doc
 dpEl.addEventListener('touchstart', e => { dpTx = e.changedTouches[0].screenX; dpTy = e.changedTouches[0].screenY; }, {passive: true});
 dpEl.addEventListener('touchend', e => { let dx = e.changedTouches[0].screenX - dpTx, dy = e.changedTouches[0].screenY - dpTy; if (dx > 80 && Math.abs(dy) < 100) closeDP(); if (dy > 80 && Math.abs(dx) < 100 && dpBody.scrollTop <= 10) closeDP(); });
 
+function bindStaticUiEvents() {
+    const bind = (id, type, handler) => document.getElementById(id).addEventListener(type, handler);
+    const bindBackdrop = (id, close) => {
+        const overlay = document.getElementById(id);
+        overlay.addEventListener('click', event => {
+            if (event.target === overlay) close();
+        });
+    };
+
+    bind('search-input', 'input', window.handleSearch);
+    bind('refresh-board-btn', 'click', window.refreshBoard);
+    bind('sync-audit-btn', 'click', window.openSyncAudit);
+    bind('dashboard-nav-btn', 'click', () => window.showPage('dashboard'));
+    bind('board-nav-btn', 'click', () => window.showPage('board'));
+    bind('fab-add', 'click', () => window.openAdd());
+    bindBackdrop('dp-ov', window.closeDP);
+    bind('dp-delete-btn', 'click', window.delCurCard);
+    bind('dp-close-btn', 'click', window.closeDP);
+
+    bind('dp-fcreator', 'change', event => {
+        const select = event.currentTarget;
+        if (select.value === 'manage_creator') {
+            window.openCreatorList();
+            const card = cards.find(item => item.id === selId);
+            select.value = card ? card.creator || '' : '';
+        } else {
+            window.dps('creator', select.value);
+        }
+    });
+    bind('dp-fassignee', 'change', event => window.dps('assignee', event.currentTarget.value));
+    bind('dp-ftitle', 'blur', event => window.dps('title', event.currentTarget.value));
+    [
+        ['dp-furgency', 'urgency'],
+        ['dp-fdate', 'date'],
+        ['dp-ftime', 'time'],
+        ['dp-fweek', 'week'],
+        ['dp-fobjective', 'objective'],
+        ['dp-fbrand', 'bId'],
+        ['dp-fstatus', 'status']
+    ].forEach(([id, field]) => bind(id, 'change', event => window.dps(field, event.currentTarget.value)));
+    bind('dp-ftype', 'change', event => window.dpChType(event.currentTarget.value));
+    bind('dp-add-step-btn', 'click', window.addStep);
+    bind('new-step-input', 'keypress', event => {
+        if (event.key === 'Enter') window.addStep();
+    });
+    bind('dp-notes-display', 'click', window.editNotes);
+    bind('dp-notes', 'blur', event => window.saveNotes(event.currentTarget.value));
+
+    bindBackdrop('add-ov', window.closeAdd);
+    bind('m-creator', 'change', event => {
+        if (event.currentTarget.value === 'manage_creator') {
+            window.openCreatorList();
+            event.currentTarget.value = '';
+        }
+    });
+    document.querySelectorAll('[data-card-type]').forEach(button => {
+        button.addEventListener('click', () => window.selType(button.dataset.cardType));
+    });
+    bind('close-add-btn', 'click', window.closeAdd);
+    bind('save-card-btn', 'click', window.saveCard);
+
+    bindBackdrop('brand-ov', window.closeBrand);
+    bind('close-brand-btn', 'click', window.closeBrand);
+    bind('bm-save-btn', 'click', window.saveBrand);
+    bindBackdrop('col-ov', window.closeCol);
+    bind('cm-color-wheel', 'input', event => window.syncColor(event.currentTarget.value, 'hex'));
+    bind('cm-color-hex', 'input', event => window.syncColor(event.currentTarget.value, 'wheel'));
+    bind('close-col-btn', 'click', window.closeCol);
+    bind('save-col-btn', 'click', window.saveCol);
+    bindBackdrop('creator-list-ov', window.closeCreatorList);
+    bind('new-creator-name', 'keypress', event => {
+        if (event.key === 'Enter') window.addCreator();
+    });
+    bind('add-creator-btn', 'click', window.addCreator);
+    bind('close-creator-list-btn', 'click', window.closeCreatorList);
+
+    bindBackdrop('theme-ov', window.closeThemeModal);
+    document.querySelectorAll('.theme-option[data-theme-color]').forEach(option => {
+        option.addEventListener('click', () => window.setThemeColor(option.dataset.themeColor, option));
+    });
+    bind('custom-theme-color', 'change', event => window.setThemeColor(event.currentTarget.value, null));
+    bind('file-bg-input', 'change', event => window.handleBgUpload(event.currentTarget));
+    bind('btn-repo', 'click', window.startReposition);
+    bind('remove-bg-btn', 'click', window.removeBg);
+    bind('close-theme-btn', 'click', window.closeThemeModal);
+    bind('stop-reposition-btn', 'click', window.stopReposition);
+    bind('rotate-img-btn', 'click', window.rotateImg);
+    bind('cancel-img-edit-btn', 'click', window.cancelImgEdit);
+    bind('apply-img-edit-btn', 'click', window.applyEditedImg);
+
+    bindBackdrop('move-ws-ov', window.closeMoveWsModal);
+    bind('close-move-ws-btn', 'click', window.closeMoveWsModal);
+    bind('move-ws-btn', 'click', window.moveCardToWs);
+    bindBackdrop('team-ov', window.closeTeamModal);
+    bind('close-team-btn', 'click', window.closeTeamModal);
+    bindBackdrop('sync-audit-ov', window.closeSyncAudit);
+    bind('close-sync-audit-btn', 'click', window.closeSyncAudit);
+    bind('sync-audit-refresh-btn', 'click', window.refreshSyncAudit);
+    bind('msg-ov', 'click', event => {
+        const overlay = event.currentTarget;
+        if (event.target === overlay && document.getElementById('msg-cancel').style.display === 'none') {
+            document.getElementById('msg-ok').click();
+        }
+    });
+}
+
+bindStaticUiEvents();
 setupPWA();
 

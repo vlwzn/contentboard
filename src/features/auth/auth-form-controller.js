@@ -89,5 +89,27 @@ export function createAuthFormController({
         }
     }
 
+    const authActions = {
+        'show-reset': () => toggleAuth('reset'),
+        'show-register': () => toggleAuth('reg'),
+        'show-login': () => toggleAuth('log'),
+        'login-email': loginEmail,
+        'login-google': loginGoogle,
+        'register-email': registerEmail,
+        'reset-password': resetPassword
+    };
+    documentRef.querySelectorAll('[data-auth-action]').forEach(element => {
+        const action = authActions[element.dataset.authAction];
+        if (!action) throw new Error(`Unknown auth action: ${element.dataset.authAction}`);
+        element.addEventListener('click', action);
+    });
+    documentRef.querySelectorAll('[data-auth-submit]').forEach(element => {
+        const action = authActions[element.dataset.authSubmit];
+        if (!action) throw new Error(`Unknown auth submit action: ${element.dataset.authSubmit}`);
+        element.addEventListener('keypress', event => {
+            if (event.key === 'Enter') action();
+        });
+    });
+
     return { loginEmail, loginGoogle, registerEmail, resetPassword, toggleAuth };
 }
