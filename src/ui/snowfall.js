@@ -1,6 +1,8 @@
 const FLAKE_COUNT = 48;
-const MAX_SNOW_HEIGHT_RATIO = 0.25;
-const ACCUMULATION_DURATION_MS = 30 * 60 * 1000;
+const MAX_SNOW_HEIGHT_RATIO = 0.5;
+const ACCUMULATION_DURATION_MS = 60 * 60 * 1000;
+const MAX_SCATTERED_SNOW = 120;
+const SCATTER_INTERVAL_MS = 75;
 
 export function initializeSnowfall({ documentRef, windowRef }) {
     const app = documentRef.getElementById('main-app');
@@ -21,7 +23,9 @@ export function initializeSnowfall({ documentRef, windowRef }) {
     let snowDepth = 0;
     let startTime = null;
     let animationFrame = 0;
+    let lastScatterTime = -SCATTER_INTERVAL_MS;
     const flakes = [];
+    const scatteredSnow = [];
 
     function resizeCanvas() {
         const pixelRatio = Math.min(windowRef.devicePixelRatio || 1, 2);
@@ -57,6 +61,33 @@ export function initializeSnowfall({ documentRef, windowRef }) {
         context.fill();
     }
 
+    function getSnowSurfaceY(x) {
+        const mound = 0.91 + 0.07 * Math.sin(x / 47) + 0.02 * Math.sin(x / 19);
+        return height - snowDepth * mound;
+    }
+
+    function scatterSnow(event) {
+        if (event.pointerType !== 'mouse' || snowDepth <= 0 || event.timeStamp - lastScatterTime < SCATTER_INTERVAL_MS) return;
+        const bounds = app.getBoundingClientRect();
+        const x = event.clientX - bounds.left;
+        const y = event.clientY - bounds.top;
+        if (x < 0 || x > width || y < getSnowSurfaceY(x)) return;
+
+        lastScatterTime = event.timeStamp;
+        const surfaceY = getSnowSurfaceY(x);
+        for (let index = 0; index < 8 && scatteredSnow.length < MAX_SCATTERED_SNOW; index++) {
+            scatteredSnow.push({
+                x: x + (Math.random() - 0.5) * 18,
+                y: surfaceY - Math.random() * 5,
+                vx: (Math.random() - 0.5) * 5,
+                vy: -1.5 - Math.random() * 3.5,
+                radius: 1 + Math.random() * 2.5,
+                opacity: 0.9,
+                life: 0.7 + Math.random() * 0.5
+            });
+        }
+    }
+
     function drawFrame(timestamp) {
         if (startTime === null) startTime = timestamp;
         const progress = Math.min((timestamp - startTime) / ACCUMULATION_DURATION_MS, 1);
@@ -78,16 +109,34 @@ export function initializeSnowfall({ documentRef, windowRef }) {
             context.fill();
         }
         drawSnowPile();
+        for (let index = scatteredSnow.length - 1; index >= 0; index--) {
+            const particle = scatteredSnow[index];
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+            particle.vy += 0.12;
+            particle.life -= 1 / 60;
+            particle.opacity = Math.max(0, particle.life);
+            if (particle.life <= 0) {
+                scatteredSnow.splice(index, 1);
+                continue;
+            }
+            context.beginPath();
+            context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+            context.fillStyle = `rgba(255, 255, 255, ${particle.opacity})`;
+            context.fill();
+        }
         animationFrame = windowRef.requestAnimationFrame(drawFrame);
     }
 
     resizeCanvas();
     flakes.push(...Array.from({ length: FLAKE_COUNT }, () => createFlake()));
     windowRef.addEventListener('resize', resizeCanvas);
+    app.addEventListener('pointermove', scatterSnow);
     animationFrame = windowRef.requestAnimationFrame(drawFrame);
     return () => {
         windowRef.cancelAnimationFrame(animationFrame);
         windowRef.removeEventListener('resize', resizeCanvas);
+        app.removeEventListener('pointermove', scatterSnow);
         canvas.remove();
     };
 }

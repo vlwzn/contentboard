@@ -757,7 +757,18 @@ window.renderBoard = () => {
 
 window.cardH = card => renderCard(card, { brands, columns, wsMembers });
 
-window.setB = (id) => { aB=id; renderAll(); };
+window.setB = (id) => {
+    aB = id;
+    renderAll();
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const board = document.getElementById('board');
+    const activeTab = document.querySelector('#brand-tabs .btab.active');
+    board.classList.remove('brand-switch-enter');
+    void board.offsetWidth;
+    board.classList.add('brand-switch-enter');
+    activeTab?.classList.add('brand-switch-enter');
+};
 
 window.toggleCol = (id) => { 
     if(!activeWsId) return;
