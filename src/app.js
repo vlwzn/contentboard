@@ -1,5 +1,5 @@
 import { initializeFilterSelects, refreshAllFilterSelects } from './ui/filter-select.js';
-import { renderDashboard as renderDashboardView } from './features/board/dashboard.js';
+import { createSearchController } from './ui/search-controller.js';
 import { filterCards } from './features/board/board-filters.js';
 import { renderBoardColumns } from './features/board/board-renderer.js';
 import { renderCard } from './features/board/card-renderer.js';
@@ -56,8 +56,6 @@ let sharedWorkspaces = [];
 let activeWsId = null;
 let isOwner = true; 
 let wsMembers = {}; 
-let currentPage = new URLSearchParams(window.location.search).get('view') === 'dashboard' ? 'dashboard' : 'board';
-
 let unsubscribeWs = null;
 let unsubscribeSharedWs = null;
 let unsubscribeBoard = null;
@@ -100,7 +98,7 @@ const menuController = createMenuController({
 Object.assign(window, menuController);
 
 initializeFilterSelects({
-    onChange: select => select.id === 'dashboard-pic-filter' ? window.renderDashboard() : window.renderBoard()
+    onChange: () => window.renderBoard()
 });
 initializeAssigneeFilter();
 
@@ -272,13 +270,6 @@ function checkAndRenderWs() {
     renderWsSelector();
     const e = document.getElementById('empty-state'), b = document.getElementById('board-wrap'), t = document.getElementById('brand-tabs'), f = document.getElementById('fab-add');
     if (workspaces.length === 0 && sharedWorkspaces.length === 0) {
-        if (currentPage === 'dashboard') {
-            currentPage = 'board';
-            const url = new URL(window.location.href);
-            url.searchParams.delete('view');
-            window.history.replaceState({ view: 'board' }, '', url);
-            renderPageView();
-        }
         membersLoadVersion++;
         if (unsubscribeBoard) {
             unsubscribeBoard();
@@ -292,7 +283,7 @@ function checkAndRenderWs() {
         wsMembers = {};
         e.style.display = 'flex'; b.style.display = 'none'; t.style.display = 'none'; if(f) f.style.display = 'none';
     } else {
-        e.style.display = 'none'; b.style.display = 'flex'; t.style.display = 'flex'; if(f) f.style.display = currentPage === 'dashboard' ? 'none' : 'flex';
+        e.style.display = 'none'; b.style.display = 'flex'; t.style.display = 'flex'; if(f) f.style.display = 'flex';
         const savedWs = localStorage.getItem('cb_active_ws');
         let targetWsId, targetIsOwner;
         if (workspaces.some(w => w.id === savedWs)) {
@@ -610,44 +601,6 @@ document.getElementById('ctx-menu').addEventListener('click', event => {
 });
 
 window.cols = (t) => columns; 
-function renderPageView() {
-    const appShell = document.getElementById('main-app');
-    if (!appShell) return;
-    appShell.dataset.page = currentPage;
-    const addButton = document.getElementById('fab-add');
-    if (addButton) addButton.style.display = currentPage === 'dashboard' || (!workspaces.length && !sharedWorkspaces.length) ? 'none' : 'flex';
-    if (currentPage === 'dashboard' && window.closeDP) window.closeDP();
-    if (currentPage === 'dashboard' && window.renderDashboard) window.renderDashboard();
-}
-
-window.showPage = (page) => {
-    if (page !== 'board' && page !== 'dashboard') return;
-    currentPage = page;
-    const url = new URL(window.location.href);
-    if (page === 'dashboard') url.searchParams.set('view', 'dashboard');
-    else url.searchParams.delete('view');
-    window.history.pushState({ view: page }, '', url);
-    renderPageView();
-};
-
-window.addEventListener('popstate', () => {
-    currentPage = new URLSearchParams(window.location.search).get('view') === 'dashboard' ? 'dashboard' : 'board';
-    renderPageView();
-});
-
-renderPageView();
-
-window.renderDashboard = () => renderDashboardView({
-    cards,
-    brands,
-    columns,
-    wsMembers,
-    workspaces,
-    sharedWorkspaces,
-    activeWsId,
-    refreshFilterSelect
-});
-
 window.renderAll = () => { renderTabs(); renderBoard(); };
 
 let draggedBrandIdx = null;
@@ -752,7 +705,6 @@ window.renderBoard = () => {
         if (scrollTop !== undefined) body.scrollTop = scrollTop;
     });
     boardWrap.scrollLeft = boardScrollLeft;
-    if (currentPage === 'dashboard') window.renderDashboard();
 };
 
 window.cardH = card => renderCard(card, { brands, columns, wsMembers });
@@ -875,11 +827,9 @@ function bindStaticUiEvents() {
         });
     };
 
-    bind('search-input', 'input', window.handleSearch);
+    createSearchController({ documentRef: document, onSearch: window.handleSearch });
     bind('refresh-board-btn', 'click', window.refreshBoard);
     bind('sync-audit-btn', 'click', window.openSyncAudit);
-    bind('dashboard-nav-btn', 'click', () => window.showPage('dashboard'));
-    bind('board-nav-btn', 'click', () => window.showPage('board'));
     bind('fab-add', 'click', () => window.openAdd());
     bindBackdrop('dp-ov', window.closeDP);
     bind('dp-delete-btn', 'click', window.delCurCard);

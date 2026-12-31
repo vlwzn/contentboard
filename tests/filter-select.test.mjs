@@ -55,7 +55,7 @@ class FakeDocument extends FakeElement {
     constructor() {
         super();
         this.elements = new Map();
-        this.selects = ['sort-by', 'dashboard-pic-filter'].map(id => {
+        this.selects = ['sort-by'].map(id => {
             const select = new FakeElement(id);
             this.elements.set(id, select);
             this.elements.set(`${id}-label`, new FakeElement(`${id}-label`));
@@ -67,7 +67,6 @@ class FakeDocument extends FakeElement {
         this.elements.set('filter-panel', new FakeElement('filter-panel'));
         this.triggers = [
             new FakeElement('sort-by-trigger', { filterSelect: 'sort-by' }),
-            new FakeElement('dashboard-pic-filter-trigger', { filterSelect: 'dashboard-pic-filter' })
         ];
         this.triggers.forEach(trigger => this.elements.set(trigger.id, trigger));
     }
@@ -84,7 +83,7 @@ class FakeDocument extends FakeElement {
         if (selector === '.filter-native-select') return this.selects;
         if (selector === '[data-filter-select]') return this.triggers;
         if (selector === '.filter-select-options.show') {
-            return ['sort-by', 'dashboard-pic-filter']
+            return ['sort-by']
                 .map(id => this.getElementById(`${id}-options`))
                 .filter(element => element.classList.contains('show'));
         }
@@ -107,9 +106,8 @@ test('filter triggers, select changes, and month changes use controller bindings
     assert.equal(documentRef.triggers[0].getAttribute('aria-expanded'), 'true');
 
     documentRef.selects[0].dispatch('change');
-    documentRef.selects[1].dispatch('change');
     documentRef.month.dispatch('change');
-    assert.deepEqual(changedIds, ['sort-by', 'dashboard-pic-filter', 'filter-month']);
+    assert.deepEqual(changedIds, ['sort-by', 'filter-month']);
 
     documentRef.triggers[0].dispatch('click', { stopPropagation() {} });
     assert.equal(documentRef.getElementById('sort-by-options').classList.contains('show'), false);

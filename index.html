@@ -77,7 +77,7 @@
   </div>
 </div>
 
-<div class="app" id="main-app" data-page="board">
+<div class="app" id="main-app">
   <div class="topbar">
     <div class="topbar-left">
       <div class="brand">
@@ -123,10 +123,9 @@
     </div>
 
     <div class="top-actions">
-      <div id="total-card-display" class="total-count board-only">
+      <div id="total-card-display" class="total-count">
           Total: 0
       </div>
-      <input type="text" id="search-input" class="search-input topbtn board-only" placeholder="Cari konten...">
       <button class="icon-btn" id="refresh-board-btn" aria-label="Sinkronkan board" title="Sinkronkan board">
           <span class="material-symbols-outlined" aria-hidden="true">sync</span>
       </button>
@@ -134,7 +133,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
       </button>
       
-      <div class="board-only" style="position: relative;">
+      <div style="position: relative;">
           <button class="icon-btn" id="filter-btn" data-menu-toggle="filter-panel" aria-label="Filter" title="Filter">
               <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
           </button>
@@ -228,88 +227,17 @@
               </div>
           </div>
       </div>
-      <button id="dashboard-nav-btn" class="topbtn page-nav-btn">
-          <span class="material-symbols-outlined" aria-hidden="true">analytics</span>
-          Dashboard
-      </button>
-      <button id="board-nav-btn" class="topbtn page-nav-btn">
-          <span class="material-symbols-outlined" aria-hidden="true">view_kanban</span>
-          Papan Konten
-      </button>
+      <div id="search-control" class="search-control">
+        <input type="search" id="search-input" class="search-input" placeholder="Cari konten..." aria-label="Cari konten" aria-hidden="true" tabindex="-1">
+        <button type="button" class="icon-btn search-toggle" id="search-toggle" aria-label="Cari konten" aria-expanded="false" aria-controls="search-input" title="Cari konten (/)">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        </button>
+      </div>
     </div>
   </div>
   
   <div class="brand-tabs" id="brand-tabs"></div>
   <div class="board-wrap" id="board-wrap"><div class="board" id="board"></div></div>
-
-  <main id="dashboard-page" class="dashboard-page" aria-labelledby="dashboard-title">
-    <div class="dashboard-content">
-      <header class="dashboard-heading">
-        <div>
-          <div class="dashboard-eyebrow">RINGKASAN PROJECT</div>
-          <h1 id="dashboard-title">Dashboard Konten</h1>
-          <p id="dashboard-project-name">Memuat project...</p>
-        </div>
-        <div class="dashboard-heading-actions">
-          <div class="filter-select dashboard-pic-select">
-            <button type="button" class="fi filter-select-trigger dashboard-pic-filter" id="dashboard-pic-filter-trigger" data-filter-select="dashboard-pic-filter" aria-label="Filter PIC" aria-haspopup="listbox" aria-expanded="false">
-              <span id="dashboard-pic-filter-label">Semua PIC</span>
-              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
-            </button>
-            <div class="filter-select-options" id="dashboard-pic-filter-options" role="listbox" aria-labelledby="dashboard-pic-filter-trigger"></div>
-            <select id="dashboard-pic-filter" class="filter-native-select" tabindex="-1" aria-hidden="true">
-              <option value="all">Semua PIC</option>
-            </select>
-          </div>
-        </div>
-      </header>
-
-      <section class="dashboard-stat-grid" aria-label="Ringkasan konten">
-        <article class="dashboard-stat">
-          <span id="dashboard-total-label" class="dashboard-stat-label">Total Konten Aktif</span>
-          <strong id="dashboard-total">0</strong>
-        </article>
-        <article class="dashboard-stat">
-          <span class="dashboard-stat-label">Brand dengan Konten</span>
-          <strong id="dashboard-brand-total">0</strong>
-        </article>
-        <article class="dashboard-stat">
-          <span class="dashboard-stat-label">PIC Terlibat</span>
-          <strong id="dashboard-pic-total">0</strong>
-        </article>
-      </section>
-
-      <section class="dashboard-breakdown-grid" aria-label="Ringkasan berdasarkan brand, PIC, dan status">
-        <article class="dashboard-panel">
-          <div class="dashboard-panel-heading">
-            <div>
-              <h2>Konten per Brand</h2>
-              <p>Jumlah konten aktif di setiap brand</p>
-            </div>
-          </div>
-          <div id="dashboard-brand-list" class="dashboard-breakdown-list"></div>
-        </article>
-        <article class="dashboard-panel">
-          <div class="dashboard-panel-heading">
-            <div>
-              <h2>Konten per PIC</h2>
-              <p>Berdasarkan PIC yang ditugaskan</p>
-            </div>
-          </div>
-          <div id="dashboard-pic-list" class="dashboard-breakdown-list"></div>
-        </article>
-        <article class="dashboard-panel">
-          <div class="dashboard-panel-heading">
-            <div>
-              <h2>Status Konten</h2>
-              <p>Distribusi konten berdasarkan status saat ini</p>
-            </div>
-          </div>
-          <div id="dashboard-status-list" class="dashboard-breakdown-list"></div>
-        </article>
-      </section>
-    </div>
-  </main>
 
   <div id="empty-state" style="display: none; flex: 1; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 20px;">
     <div style="font-size: 64px; margin-bottom: 16px; opacity: 0.8; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));">✨</div>
