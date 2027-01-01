@@ -1,8 +1,9 @@
 const FLAKE_COUNT = 48;
-const MAX_SNOW_HEIGHT_RATIO = 0.5;
-const ACCUMULATION_DURATION_MS = 60 * 60 * 1000;
+const MAX_SNOW_HEIGHT_RATIO = 1.22;
+const ACCUMULATION_DURATION_MS = 3 * 60 * 60 * 1000;
 const MAX_SCATTERED_SNOW = 120;
 const SCATTER_INTERVAL_MS = 75;
+const CLEAR_ANIMATION_DURATION_MS = 700;
 
 export function initializeSnowfall({ documentRef, windowRef }) {
     const app = documentRef.getElementById('main-app');
@@ -24,6 +25,9 @@ export function initializeSnowfall({ documentRef, windowRef }) {
     let startTime = null;
     let animationFrame = 0;
     let lastScatterTime = -SCATTER_INTERVAL_MS;
+    let clearRequested = false;
+    let clearStartedAt = null;
+    let clearStartDepth = 0;
     const flakes = [];
     const scatteredSnow = [];
 
@@ -88,10 +92,59 @@ export function initializeSnowfall({ documentRef, windowRef }) {
         }
     }
 
+    function clearSnow() {
+        if (snowDepth <= 0 && clearStartedAt === null) {
+            startTime = null;
+            return;
+        }
+        clearRequested = true;
+    }
+
+    function scatterPileForClearing() {
+        scatteredSnow.length = 0;
+        for (let index = 0; index < MAX_SCATTERED_SNOW; index++) {
+            const x = Math.random() * width;
+            scatteredSnow.push({
+                x,
+                y: getSnowSurfaceY(x) - Math.random() * 8,
+                vx: (Math.random() - 0.5) * 12,
+                vy: -2 - Math.random() * 6,
+                radius: 1 + Math.random() * 2.5,
+                opacity: 0.95,
+                life: 0.7 + Math.random() * 0.6
+            });
+        }
+    }
+
     function drawFrame(timestamp) {
-        if (startTime === null) startTime = timestamp;
-        const progress = Math.min((timestamp - startTime) / ACCUMULATION_DURATION_MS, 1);
-        snowDepth = height * MAX_SNOW_HEIGHT_RATIO * progress;
+        if (clearRequested) {
+            clearRequested = false;
+            clearStartedAt = timestamp;
+            clearStartDepth = snowDepth;
+            scatterPileForClearing();
+            if (clearStartDepth <= 0) {
+                clearStartedAt = null;
+                startTime = timestamp;
+            }
+        }
+
+        if (clearStartedAt !== null) {
+            const clearProgress = Math.min(
+                (timestamp - clearStartedAt) / CLEAR_ANIMATION_DURATION_MS,
+                1
+            );
+            snowDepth = clearStartDepth * (1 - clearProgress);
+            if (clearProgress >= 1) {
+                snowDepth = 0;
+                clearStartedAt = null;
+                startTime = timestamp;
+            }
+        } else {
+            if (startTime === null) startTime = timestamp;
+            const progress = Math.min((timestamp - startTime) / ACCUMULATION_DURATION_MS, 1);
+            snowDepth = height * MAX_SNOW_HEIGHT_RATIO * progress;
+        }
+
         context.clearRect(0, 0, width, height);
         for (const flake of flakes) {
             flake.x += flake.drift;
@@ -133,10 +186,12 @@ export function initializeSnowfall({ documentRef, windowRef }) {
     windowRef.addEventListener('resize', resizeCanvas);
     app.addEventListener('pointermove', scatterSnow);
     animationFrame = windowRef.requestAnimationFrame(drawFrame);
-    return () => {
+    const cleanup = () => {
         windowRef.cancelAnimationFrame(animationFrame);
         windowRef.removeEventListener('resize', resizeCanvas);
         app.removeEventListener('pointermove', scatterSnow);
         canvas.remove();
     };
+    cleanup.clearSnow = clearSnow;
+    return cleanup;
 }

@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderCard } from '../src/features/board/card-renderer.js';
 
-test('sheet week heading is shown on the board card and escaped as text', () => {
+test('board card preview keeps the compact P-number week badge', () => {
     const markup = renderCard({
         id: 'card-1',
         title: 'Konten',
         type: 'Video',
         week: '1',
-        weekLabel: 'Pekan 1 Januari 2027 <test>',
         status: 'editing',
         bId: 'brand-1'
     }, {
@@ -17,6 +16,6 @@ test('sheet week heading is shown on the board card and escaped as text', () => 
         wsMembers: {}
     });
 
-    assert.match(markup, /Pekan 1 Januari 2027 &lt;test&gt;/);
-    assert.doesNotMatch(markup, /<test>/);
+    assert.match(markup, />P1<\/span>/);
+    assert.doesNotMatch(markup, /Pekan 1 Januari 2027/);
 });

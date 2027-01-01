@@ -40,19 +40,23 @@
 .icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .icon-btn:disabled { opacity: 0.55; cursor: wait; }
 .icon-btn.is-syncing .material-symbols-outlined { animation: sync-spin 0.9s linear infinite; }
+.icon-btn.is-refreshing .material-symbols-outlined { animation: refresh-pop 0.65s ease-in-out; }
 .project-icon-btn { margin-left: 4px; }
 .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; direction: ltr; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
 .total-count { display: inline-flex; align-items: center; color: var(--text-muted); font-size: 12px; font-weight: 500; white-space: nowrap; user-select: none; }
 @keyframes sync-spin { to { transform: rotate(360deg); } }
+@keyframes refresh-pop { 0% { transform: rotate(0) scale(1); } 45% { transform: rotate(190deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
 @media (prefers-reduced-motion: reduce) {
     .search-control, .search-input { transition: none; }
+    .icon-btn.is-syncing .material-symbols-outlined,
+    .icon-btn.is-refreshing .material-symbols-outlined { animation: none; }
 }
 
 .search-control { position: relative; display: flex; flex: 0 0 36px; width: 36px; max-width: min(250px, calc(100vw - 120px)); height: 36px; transition: flex-basis 0.22s ease, width 0.22s ease; }
 .search-control.is-expanded { flex-basis: min(250px, calc(100vw - 120px)); width: min(250px, calc(100vw - 120px)); }
 .search-input { position: absolute; inset: 0; width: 100%; min-width: 0; height: 36px; margin: 0; padding: 0 44px 0 12px; border: 1px solid transparent; border-radius: 8px; background: var(--card-bg); color: var(--text-main); font-size: 13px; opacity: 0; visibility: hidden; pointer-events: none; outline: none; transition: opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
 .search-control.is-expanded .search-input { opacity: 1; visibility: visible; pointer-events: auto; background: var(--modal-bg); }
-.search-control.is-expanded .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.search-control.is-expanded .search-input:focus { border-color: var(--input-border); box-shadow: none; }
 .search-toggle { position: absolute; top: 0; right: 0; z-index: 1; flex-shrink: 0; }
 
 /* FILTER PANEL MELAYANG */

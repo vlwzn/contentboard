@@ -126,9 +126,12 @@
       <div id="total-card-display" class="total-count">
           Total: 0
       </div>
-      <button class="icon-btn" id="refresh-board-btn" aria-label="Sinkronkan board" title="Sinkronkan board">
-          <span class="material-symbols-outlined" aria-hidden="true">sync</span>
-      </button>
+      <div id="search-control" class="search-control">
+        <input type="search" id="search-input" class="search-input" placeholder="Cari konten..." aria-label="Cari konten" aria-hidden="true" tabindex="-1">
+        <button type="button" class="icon-btn search-toggle" id="search-toggle" aria-label="Cari konten" aria-expanded="false" aria-controls="search-input" title="Cari konten (/)">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        </button>
+      </div>
       <button class="icon-btn" id="sync-audit-btn" aria-label="Tinjau audit sinkronisasi" title="Tinjau audit sinkronisasi" style="display:none;">
           <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
       </button>
@@ -227,12 +230,9 @@
               </div>
           </div>
       </div>
-      <div id="search-control" class="search-control">
-        <input type="search" id="search-input" class="search-input" placeholder="Cari konten..." aria-label="Cari konten" aria-hidden="true" tabindex="-1">
-        <button type="button" class="icon-btn search-toggle" id="search-toggle" aria-label="Cari konten" aria-expanded="false" aria-controls="search-input" title="Cari konten (/)">
-          <span class="material-symbols-outlined" aria-hidden="true">search</span>
-        </button>
-      </div>
+      <button class="icon-btn" id="refresh-board-btn" aria-label="Sinkronkan board" title="Sinkronkan board">
+          <span class="material-symbols-outlined" aria-hidden="true">sync</span>
+      </button>
     </div>
   </div>
   

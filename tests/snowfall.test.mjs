@@ -48,13 +48,15 @@ function createSnowfallFixture() {
         cancelAnimationFrame() {}
     };
 
+    const cleanup = initializeSnowfall({ documentRef, windowRef });
     return {
         app,
         calls,
         canvas,
+        clearSnow: cleanup.clearSnow,
+        cleanup,
         frames,
         listeners,
-        cleanup: initializeSnowfall({ documentRef, windowRef })
     };
 }
 
@@ -64,19 +66,46 @@ function drawNextFrame(fixture, timestamp) {
     callback(timestamp);
 }
 
-test('snow pile grows to one quarter at 30 minutes and one half at one hour', () => {
+test('snow pile grows to half at 90 minutes and fills the screen at 3 hours', () => {
     const fixture = createSnowfallFixture();
     drawNextFrame(fixture, 0);
 
     fixture.calls.lineTos.length = 0;
-    drawNextFrame(fixture, 30 * 60 * 1000);
-    const halfHourSurface = fixture.calls.lineTos.find(([x]) => x === 0)[1];
-    assert.ok(Math.abs(halfHourSurface - 772.5) < 1);
+    drawNextFrame(fixture, 90 * 60 * 1000);
+    const ninetyMinuteSurface = fixture.calls.lineTos.find(([x]) => x === 0)[1];
+    assert.ok(Math.abs(ninetyMinuteSurface - 444.9) < 1);
 
     fixture.calls.lineTos.length = 0;
-    drawNextFrame(fixture, 60 * 60 * 1000);
-    const oneHourSurface = fixture.calls.lineTos.find(([x]) => x === 0)[1];
-    assert.ok(Math.abs(oneHourSurface - 545) < 1);
+    drawNextFrame(fixture, 3 * 60 * 60 * 1000);
+    const threeHourSurface = fixture.calls.lineTos.find(([x]) => x === 0)[1];
+    assert.ok(threeHourSurface <= 0);
+    fixture.cleanup();
+});
+
+test('refresh clearing animates the snow pile away and restarts accumulation', () => {
+    const fixture = createSnowfallFixture();
+    drawNextFrame(fixture, 0);
+    drawNextFrame(fixture, 3 * 60 * 60 * 1000);
+    fixture.calls.lineTos.length = 0;
+
+    fixture.clearSnow();
+    const arcsBeforeClear = fixture.calls.arcs.length;
+    drawNextFrame(fixture, 3 * 60 * 60 * 1000 + 16);
+    assert.equal(fixture.calls.arcs.length, arcsBeforeClear + 48 + 120);
+
+    fixture.calls.lineTos.length = 0;
+    drawNextFrame(fixture, 3 * 60 * 60 * 1000 + 366);
+    const halfwaySurface = fixture.calls.lineTos.find(([x]) => x === 0)[1];
+    assert.ok(Math.abs(halfwaySurface - 444.9) < 1);
+
+    fixture.calls.lineTos.length = 0;
+    drawNextFrame(fixture, 3 * 60 * 60 * 1000 + 716);
+    assert.equal(fixture.calls.lineTos.length, 0);
+
+    fixture.calls.lineTos.length = 0;
+    drawNextFrame(fixture, 3 * 60 * 60 * 1000 + 732);
+    const restartedSurface = fixture.calls.lineTos.find(([x]) => x === 0)[1];
+    assert.ok(restartedSurface > 990);
     fixture.cleanup();
 });
 

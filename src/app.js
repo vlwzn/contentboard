@@ -494,12 +494,23 @@ const boardSync = createBoardSync({
 window.syncToFirebase = boardSync.syncToFirebase;
 
 let isRefreshingBoard = false;
+let refreshAnimationTimer;
 window.refreshBoard = async () => {
     if(isRefreshingBoard) return;
+    cleanupSnowfall?.clearSnow?.();
     const wsId = activeWsId;
     if(!wsId) return showMsg('Pilih project sebelum menyinkronkan board.');
 
     const button = document.getElementById('refresh-board-btn');
+    clearTimeout(refreshAnimationTimer);
+    button.classList.remove('is-refreshing');
+    void button.offsetWidth;
+    button.classList.add('is-refreshing');
+    refreshAnimationTimer = setTimeout(() => {
+        button.classList.remove('is-refreshing');
+        refreshAnimationTimer = null;
+    }, 650);
+
     isRefreshingBoard = true;
     button.disabled = true;
     button.classList.add('is-syncing');
