@@ -30,8 +30,16 @@ export function renderCard(c, { brands, columns, wsMembers }) {
         }
     }
 
-    const dt = c.type !== 'Catatan' && c.type !== 'To-Do' && c.date
-        ? `<div style="display:flex;align-items:center; margin-bottom:10px;">${c.week ? `<span style="font-size:10px;background:var(--input-bg);color:var(--text-main);padding:3px 6px;border-radius:4px;margin-right:6px;font-weight:600; border:1px solid var(--input-border);">P${c.week}</span>` : ''}<span style="font-size:11px;${dateStyle}">${new Date(c.date).getDate()}/${new Date(c.date).getMonth() + 1}</span><span style="font-size:11px;${dateStyle};margin-left:4px;">${c.time || ''}</span>${alert}</div>`
+    const weekLabel = c.weekLabel || (c.week ? `P${c.week}` : '');
+    const safeWeekLabel = String(weekLabel).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[character]));
+    const dt = c.type !== 'Catatan' && c.type !== 'To-Do' && (c.date || weekLabel)
+        ? `<div style="display:flex;align-items:center;margin-bottom:10px;">${weekLabel ? `<span title="${safeWeekLabel}" style="font-size:10px;background:var(--input-bg);color:var(--text-main);padding:3px 6px;border-radius:4px;margin-right:6px;font-weight:600;border:1px solid var(--input-border);max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${safeWeekLabel}</span>` : ''}${c.date ? `<span style="font-size:11px;${dateStyle}">${new Date(c.date).getDate()}/${new Date(c.date).getMonth() + 1}</span>` : ''}${c.time ? `<span style="font-size:11px;${dateStyle};margin-left:4px;">${c.time}</span>` : ''}${alert}</div>`
         : '';
     const prog = c.steps && c.steps.length
         ? `<div class="c-prog-bg"><div class="c-prog-fill" style="width:${Math.round(c.steps.filter(s => s.done).length / c.steps.length * 100)}%"></div></div><div class="c-prog-text">${c.steps.filter(s => s.done).length}/${c.steps.length} Sub-task Selesai</div>`
